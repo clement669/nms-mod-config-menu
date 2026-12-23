@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 1.9.0
+
+### English
+
+- Mod authors can keep their code clean: all the information for the tool can go in a separate text file, `nmsMCM_infos.txt`. Comments still work, beside each value or at the top, and you can mix all three.
+- No Man's Bill now uses that file. Its page offers the update and keeps your settings.
+- Fixed: notes written after an empty line could end up in the text above them.
+
+### Français
+
+- Les auteurs de mods peuvent garder un code propre : toutes les informations pour l'outil peuvent aller dans un fichier texte à part, `nmsMCM_infos.txt`. Les commentaires marchent toujours, à côté de chaque valeur ou en haut, et les trois se mélangent.
+- No Man's Bill utilise maintenant ce fichier. Sa page propose la mise à jour et garde tes réglages.
+- Corrigé : des notes écrites après une ligne vide pouvaient se retrouver dans le texte du dessus.
+
 ## 1.8.1
 
 ### English

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Un mod parle à l'outil par de simples commentaires : @info, @range, @preset…
@@ -16,6 +17,9 @@ var headTags = []string{"mod", "author", "about", "nexus", "setting", "group", "
 var valueTags = []string{"label", "info", "warning", "vanilla", "range", "limits", "step", "unit", "advanced"}
 
 var noteRe = regexp.MustCompile(`(^|[\s\-])@([A-Za-z]+)(?:\.(en|fr|es|pt|de))?\b`)
+
+// Une ligne vide termine le texte d'une balise : on peut écrire librement ensuite.
+var blankLine = regexp.MustCompile(`\n[ \t\r]*\n`)
 
 // Un commentaire et sa place dans le fichier.
 type note struct {
@@ -50,7 +54,7 @@ func tagsOf(s string) (out []tag, before string, odd []string) {
 		if m[6] >= 0 {
 			l = s[m[6]:m[7]]
 		}
-		out = append(out, tag{strings.ToLower(s[m[4]:m[5]]), l, strings.Join(strings.Fields(s[m[1]:end]), " ")})
+		out = append(out, tag{strings.ToLower(s[m[4]:m[5]]), l, strings.Join(strings.Fields(blankLine.Split(s[m[1]:end], 2)[0]), " ")})
 	}
 	return out, strings.TrimSpace(s[:at[0][0]]), odd
 }
@@ -311,6 +315,7 @@ func (f *Manifest) preset(s string) *Preset {
 		f.problem("pb_rule", "@preset "+s)
 		return nil
 	}
+	f.Presets = slices.DeleteFunc(f.Presets, func(q *Preset) bool { return q.Name[""] == p.Name[""] })
 	f.Presets = append(f.Presets, p)
 	return p
 }
@@ -342,6 +347,31 @@ func (f *Manifest) attach(b []byte, lua bool, ps []*Param) {
 			f.read(n.text, nil) // seul un @step a un sens ici
 		}
 	}
+}
+
+// infosName est le fichier texte qu'un auteur peut livrer pour laisser son code intact.
+const infosName = "nmsMCM_infos.txt"
+
+func isInfos(name string) bool { // Windows cache souvent l'extension : « .txt.txt » arrive vite
+	n := strings.ToLower(name)
+	return strings.HasPrefix(n, "nmsmcm_infos") && strings.HasSuffix(n, ".txt")
+}
+
+func (f *Manifest) infos(b []byte) bool {
+	b = bytes.TrimPrefix(b, []byte("\xef\xbb\xbf"))
+	s := string(b)
+	if !utf8.Valid(b) { // enregistré en ANSI par un vieux Bloc-notes
+		r := make([]rune, len(b))
+		for i, c := range b {
+			r[i] = rune(c)
+		}
+		s = string(r)
+	}
+	if t, _, _ := tagsOf(s); len(t) == 0 {
+		return false
+	}
+	f.read(s, nil)
+	return true
 }
 
 func newManifest() *Manifest {

@@ -41,23 +41,6 @@ func mod(t *testing.T, a *App, folder string) *Mod {
 
 const jet = `<Data template="GcPlayerGlobals"><Property name="JetpackMaxUpSpeed" value="45.0" /><Property name="Mystere" value="3" /></Data>`
 
-func TestGuideExample(t *testing.T) {
-	for _, g := range []string{"mod-authors", "createurs-de-mods"} {
-		b, _ := os.ReadFile("docs/" + g + ".md")
-		x := regexp.MustCompile("(?s)```json\r?\n(.*?)```").FindSubmatch(b)
-		a := fakeGame(t)
-		addMod(t, a, "Jet", map[string]string{"GCPLAYERGLOBALS.GLOBAL.EXML": jet, manifestName: string(x[1])})
-		m := mod(t, a, "Jet")
-		p := m.Params[0]
-		if m.Bad != "" || m.Name != "Faster Jetpack" || m.Author != "You" || m.Nexus != 1234 || p.Label != "Vitesse de montée" || p.Warn == "" || p.Game != "30" || p.Step != 5 || *p.High != 200 {
-			t.Fatalf("%+v %+v", m, p)
-		}
-		if len(m.Presets) != 2 || m.Presets[1].Name != "Fusée" || m.Presets[1].Values[p.ID] != "120" && m.Presets[1].Values[p.ID] != "120.0" {
-			t.Fatalf("%+v", m.Presets)
-		}
-	}
-}
-
 func TestBadManifests(t *testing.T) {
 	for _, s := range []string{"", "null", "[]", "{", `{"format":2}`, `{"format":1,"settings":[1]}`, "{\n\"format\":1,\n}", strings.Repeat(" ", 600<<10)} {
 		a := fakeGame(t)
@@ -204,25 +187,61 @@ PORTEE = 30
 	}
 }
 
-func TestGuideComments(t *testing.T) {
+func TestGuideExamples(t *testing.T) {
+	const top = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+	const code = `<Data template="GcPlayerGlobals">
+  <Property name="JetpackMaxUpSpeed" value="45.000000" />
+  <Property name="JetpackFillRate" value="0.700000" />
+</Data>`
 	for _, g := range []string{"mod-authors", "createurs-de-mods"} {
 		b, _ := os.ReadFile("docs/" + g + ".md")
-		x := regexp.MustCompile("(?s)```xml\r?\n(.*?)```").FindSubmatch(b)
-		l := regexp.MustCompile("(?s)```lua\r?\n(.*?)```").FindSubmatch(b)
-		a := fakeGame(t)
-		addMod(t, a, "Jet", map[string]string{"GCPLAYERGLOBALS.GLOBAL.EXML": string(x[1])})
-		m := mod(t, a, "Jet")
-		p := m.Params[0]
-		if m.Name != "Faster Jetpack" || p.Label != "Climb speed" || p.Warn == "" || p.Step != 5 || m.Presets[0].Values[p.ID] == "" || m.Score.Total != 95 || len(m.Score.Problems) != 0 {
-			t.Fatalf("%+v %+v %+v", m, p, m.Score)
+		get := func(k string) string {
+			m := regexp.MustCompile("(?s)```" + k + "\r?\n(.*?)```").FindSubmatch(b)
+			return strings.ReplaceAll(string(m[1]), "\r", "")
+		}
+		txt, inline, lua := get(""), get("xml"), get("lua")
+		const file = "GCPLAYERGLOBALS.GLOBAL.EXML"
+		for i, files := range []map[string]string{
+			{file: top + code, "nmsMCM_infos.txt": txt},
+			{file: top + code, "NMSMCM_Infos.txt.txt": "\xef\xbb\xbf" + strings.ReplaceAll(txt, "\n", "\r\n")},
+			{file: top + "<!--\n" + txt + "-->\n" + code},
+			{file: top + inline},
+		} {
+			a := fakeGame(t)
+			addMod(t, a, "Jet", files)
+			m := mod(t, a, "Jet")
+			p := m.Params
+			if m.Author != "You" || m.Desc != "Fly higher, for longer." || p[0].Label != "Climb speed" || p[0].Step != 5 || p[1].Step != 0.1 || *p[1].High != 3 || p[0].Help != "Higher makes you climb faster." || len(m.Score.Problems) != 0 {
+				t.Fatalf("%d %+v %+v %+v", i, m, p[0], m.Score)
+			}
+			if want := 95; i < 3 && (m.Score.Total != want || m.Name != "Faster Jetpack" || p[0].Warn == "" || len(m.Presets) != 1) || i == 3 && m.Score.Total != 90 {
+				t.Fatalf("%d %+v", i, m.Score)
+			}
 		}
 		f := newManifest()
-		ps, _ := parseLua("x.lua", l[1])
-		f.gather(l[1], true)
-		f.attach(l[1], true, ps)
+		ps, _ := parseLua("x.lua", []byte(lua))
+		f.gather([]byte(lua), true)
+		f.attach([]byte(lua), true, ps)
 		if s := f.at[ps[0]]; f.Author != "You" || s.Step != 5 || *s.High != 200 || len(f.Presets) != 1 || len(f.problems) != 0 {
 			t.Fatalf("%+v %v", f, f.problems)
 		}
+	}
+}
+
+func TestMixedPlaces(t *testing.T) {
+	a := fakeGame(t)
+	addMod(t, a, "Mix", map[string]string{
+		"GCX.GLOBAL.EXML": `<!-- @mod Haut @step 2 @setting A @info haut @unit u
+ @preset P = A 1 -->
+<Data><Property name="A" value="5.0" />
+<Property name="B" value="5.0" /> <!-- @info ligne -->
+</Data>`,
+		"nmsMCM_infos.txt": "Mes notes \xe0 moi.\n\n@mod Fichier\n@setting A @info fichier\n\nCeci reste entre nous.\n@setting B @info fichier @unit \xb0\n@preset P = A 9",
+	})
+	m := mod(t, a, "Mix")
+	p := m.Params
+	if m.Name != "Fichier" || p[0].Help != "fichier" || p[0].Unit != "u" || p[0].Step != 2 || p[1].Help != "ligne" || p[1].Unit != "°" || len(m.Presets) != 1 || !strings.HasPrefix(m.Presets[0].Values[p[0].ID], "9") {
+		t.Fatalf("%+v %+v %+v", m, p[0], p[1])
 	}
 }
 

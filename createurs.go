@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -471,23 +472,26 @@ var giftFS embed.FS
 const giftFolder = "No Mans Bill"
 const giftBefore = "Demi-Consommation" // son premier nom
 
-const giftTable = "METADATA/REALITY/TABLES/BASEBUILDINGOBJECTSTABLE.EXML"
-
-func giftFile() []byte { b, _ := giftFS.ReadFile("cadeau/" + giftTable); return b }
+func giftInfos() []byte { b, _ := giftFS.ReadFile("cadeau/" + infosName); return b }
 
 var valueRe = regexp.MustCompile(`value="[^"]*"`)
 
 // giftOld dit si la version installée diffère de celle de l'outil, valeurs mises à part.
 func (a *App) giftOld() bool {
-	d := filepath.Join(a.modsDir(), giftFolder)
-	if _, err := os.Stat(filepath.Join(d, manifestName)); err == nil {
-		return true
+	dir := filepath.Join(a.modsDir(), giftFolder)
+	list := func(root fs.FS) map[string]string {
+		r := map[string]string{}
+		fs.WalkDir(root, ".", func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() {
+				b, _ := fs.ReadFile(root, p)
+				r[p] = strings.ReplaceAll(string(valueRe.ReplaceAll(b, nil)), "\r", "")
+			}
+			return nil
+		})
+		return r
 	}
-	b, err := os.ReadFile(filepath.Join(d, filepath.FromSlash(giftTable)))
-	plain := func(b []byte) string {
-		return strings.ReplaceAll(string(valueRe.ReplaceAll(b, nil)), "\r", "")
-	}
-	return err == nil && plain(b) != plain(giftFile())
+	ours, _ := fs.Sub(giftFS, "cadeau")
+	return !maps.Equal(list(ours), list(os.DirFS(dir)))
 }
 
 type Gift struct {
@@ -502,7 +506,7 @@ type Gift struct {
 
 func (a *App) gift() Gift {
 	f := newManifest()
-	f.gather(giftFile(), false)
+	f.infos(giftInfos())
 	g := Gift{Installed: isDir(filepath.Join(a.modsDir(), giftFolder)), Hidden: a.cfg.NoGift, Folder: giftFolder}
 	g.Name, _ = f.Name.in(a.lang, 60)
 	g.Desc, _ = f.Description.in(a.lang, 500)

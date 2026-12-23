@@ -52,19 +52,20 @@ Le plus simple est le bouton **Documenter ce mod** dans l'outil : il ouvre le fo
 
 ## Tu crées des mods ?
 
-Le tien marche sans doute déjà. Pour le rendre pleinement compatible, laisse ses fichiers parler à l'outil : écris quelques mots-clés dans un commentaire, en haut de ton fichier `.EXML` ou dans ton script AMUMSS.
+Le tien marche sans doute déjà. Pour le rendre pleinement compatible, laisse ses fichiers parler à l'outil : écris quelques mots-clés dans un fichier texte nommé `nmsMCM_infos.txt`, dans le dossier de ton mod.
 
-```xml
-<!--
-  @author You
-  @about Fly higher, for longer.
-  @setting JetpackMaxUpSpeed
-    @label Climb speed
-    @info Higher makes you climb faster.
-    @range 10..200
-    @step 5
--->
 ```
+@author You
+@about Fly higher, for longer.
+
+@setting JetpackMaxUpSpeed
+  @label Climb speed
+  @info Higher makes you climb faster.
+  @range 10..200
+  @step 5
+```
+
+Ton code reste tel quel. Si tu préfères, les mêmes mots-clés marchent aussi en commentaire, à côté de chaque valeur ou en haut du fichier.
 
 L'outil en fait une page avec tes explications, tes avertissements, des curseurs, des préréglages et ton nom. Donne un pas à tout le mod, ou un pas à chaque réglage : l'un peut avancer de 0,1 et le suivant de 1000. Tout est facultatif, et le jeu n'en tient pas compte.
 

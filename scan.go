@@ -191,6 +191,7 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		}
 	}
 	said, any := newManifest(), false
+	var infos []string // lus en dernier : ils complètent les commentaires, ou les remplacent
 	filepath.WalkDir(m.dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -198,6 +199,8 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		n := strings.ToLower(d.Name())
 		if scripts[n] != "" {
 			m.Script = scripts[n]
+		} else if isInfos(n) {
+			infos = append(infos, p)
 		} else if e := filepath.Ext(n); !m.Tool && (e == ".exml" || e == ".lua") {
 			any = said.gather(readSmall(p), e == ".lua") || any
 		}
@@ -206,6 +209,13 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 	if !m.Tool {
 		if m.Script != "" {
 			any = said.gather(readSmall(m.Script), true) || any
+			// Comme pour nms-mod-config.json : seulement si le script a son propre dossier.
+			if d := filepath.Dir(m.Script); len(infos) == 0 && !strings.EqualFold(d, filepath.Join(a.cfg.Amumss, "ModScript")) {
+				infos = append(infos, filepath.Join(d, infosName))
+			}
+		}
+		for _, p := range infos {
+			any = said.infos(readSmall(p)) || any
 		}
 		if m.file, m.Bad = a.manifest(m); m.file != nil {
 			m.file.under(said)

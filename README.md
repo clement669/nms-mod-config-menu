@@ -52,19 +52,20 @@ The easiest way is the **Document this mod** button in the tool: it opens the fo
 
 ## Do you make mods?
 
-Yours probably works already. To make it fully compatible, let its files talk to the tool: write a few keywords in a comment, at the top of your `.EXML` file or in your AMUMSS script.
+Yours probably works already. To make it fully compatible, let its files talk to the tool: write a few keywords in a text file named `nmsMCM_infos.txt`, in your mod's folder.
 
-```xml
-<!--
-  @author You
-  @about Fly higher, for longer.
-  @setting JetpackMaxUpSpeed
-    @label Climb speed
-    @info Higher makes you climb faster.
-    @range 10..200
-    @step 5
--->
 ```
+@author You
+@about Fly higher, for longer.
+
+@setting JetpackMaxUpSpeed
+  @label Climb speed
+  @info Higher makes you climb faster.
+  @range 10..200
+  @step 5
+```
+
+Your code stays as it is. If you prefer, the same keywords also work in comments, beside each value or at the top of the file.
 
 The tool turns them into a page with your explanations, warnings, sliders, presets and name. Set one step for the whole mod, or give each setting its own: one can move by 0.1 and the next by 1000. Everything is optional, and the game ignores it.
 

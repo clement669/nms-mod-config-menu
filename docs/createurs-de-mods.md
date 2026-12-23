@@ -2,49 +2,71 @@
 
 [English](mod-authors.md) | [Retour au README](../README.fr.md)
 
-L'outil lit déjà la plupart des mods tels quels. Si tu veux que le tien ait une page à lui, avec tes explications, des curseurs et des préréglages, écris quelques mots-clés dans un **commentaire**. Le jeu saute les commentaires : ton mod marche pareil sans l'outil.
+L'outil lit déjà la plupart des mods tels quels. Si tu veux que le tien ait une page à lui, avec tes explications, des curseurs et des préréglages, écris quelques **mots-clés**. Le jeu les saute : ton mod marche pareil sans l'outil.
 
 Rien n'est obligatoire. Prends les mots-clés que tu veux, dans l'ordre que tu veux.
 
-## Mods en texte (`.EXML`)
+## Où les écrire
 
-Mets un seul commentaire en haut du fichier, juste sous la première ligne :
+Trois endroits, les mêmes mots-clés. Prends celui qui te plaît, ou mélange-les.
+
+| Où | Pratique pour |
+|---|---|
+| Dans un fichier à part, `nmsMCM_infos.txt` | Garder ton code propre, les longs textes, les traductions |
+| À côté de chaque valeur, en commentaire | Quelques réglages, tout sous les yeux |
+| Dans un seul commentaire en haut du fichier | Partager un fichier unique |
+
+Si tu dis deux fois la même chose, le commentaire à côté de la valeur l'emporte, puis le fichier à part, puis le haut du fichier.
+
+### Dans un fichier à part
+
+Crée `nmsMCM_infos.txt` dans le dossier de ton mod. Ton code ne change pas d'une ligne :
+
+```
+@mod Faster Jetpack
+@author You
+@about Fly higher, for longer.
+
+@setting JetpackMaxUpSpeed
+  @label Climb speed
+  @info Higher makes you climb faster.
+  @warning Above 200, the ground may load too late.
+  @vanilla 30
+  @range 10..200
+  @step 5
+
+@setting JetpackFillRate
+  @label Refill speed
+  @info Higher refills your jetpack faster.
+  @vanilla 0.5
+  @range 0.1..3
+  @step 0.1
+
+@preset Rocket = JetpackMaxUpSpeed 120, JetpackFillRate 2
+```
+
+Ce mod a maintenant un nom clair, des explications, un avertissement à part, des curseurs, un préréglage, et un pas pour chaque réglage : 5 pour la montée, 0,1 pour la recharge. No Man's Bill, le petit mod offert avec l'outil, [est fait comme ça](../cadeau/nmsMCM_infos.txt).
+
+### À côté de chaque valeur
+
+Pas besoin de `@setting`, l'outil sait de quelle valeur tu parles. Le commentaire se met en bout de ligne, ou juste au-dessus :
 
 ```xml
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  @mod Faster Jetpack
-  @author You
-  @about Fly higher, for longer.
-
-  @setting JetpackMaxUpSpeed
-    @label Climb speed
-    @info Higher makes you climb faster.
-    @warning Above 200, the ground may load too late.
-    @vanilla 30
-    @range 10..200
-    @step 5
-
-  @setting JetpackFillRate
-    @label Refill speed
-    @info Higher refills your jetpack faster.
-    @vanilla 0.5
-    @range 0.1..3
-    @step 0.1
-
-  @preset Rocket = JetpackMaxUpSpeed 120, JetpackFillRate 2
--->
-<Data template="GcPlayerGlobals">
-  <Property name="JetpackMaxUpSpeed" value="45.000000" />
-  <Property name="JetpackFillRate" value="0.700000" />
+<Data template="GcPlayerGlobals"> <!-- @author You @about Fly higher, for longer. -->
+  <Property name="JetpackMaxUpSpeed" value="45.000000" /> <!-- @label Climb speed @info Higher makes you climb faster. @range 10..200 @step 5 -->
+  <Property name="JetpackFillRate" value="0.700000" /> <!-- @label Refill speed @info Higher refills your jetpack faster. @range 0.1..3 @step 0.1 -->
 </Data>
 ```
 
-C'est tout. Ce mod a maintenant un nom clair, une explication, un avertissement à part, un curseur, un préréglage, et un pas pour chaque réglage : 5 pour la montée, 0,1 pour la recharge.
+### En haut du fichier
 
-## Mods en script (`.lua`, pour AMUMSS)
+Écris ce que tu mettrais dans le fichier à part entre `<!--` et `-->`, juste sous la ligne `<?xml ... ?>`.
 
-Les mêmes mots-clés, dans des commentaires Lua. À côté d'une valeur, pas besoin de la nommer :
+Un mélange pratique : le nom du mod, le pas par défaut et les préréglages en haut, et le reste à côté de chaque valeur.
+
+### Dans un script (`.lua`, pour AMUMSS)
+
+Les trois mêmes endroits marchent, avec des commentaires Lua :
 
 ```lua
 -- @author You
@@ -54,7 +76,7 @@ Les mêmes mots-clés, dans des commentaires Lua. À côté d'une valeur, pas be
 JETPACK_SPEED = 45  -- @label Climb speed @info Higher makes you climb faster. @vanilla 30 @range 10..200 @step 5
 ```
 
-Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `ModScript`. AMUMSS ne recopie pas les commentaires dans les fichiers qu'il crée : l'outil les lit donc dans le script.
+Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `ModScript`. AMUMSS ne recopie pas les commentaires dans les fichiers qu'il crée : l'outil les lit donc dans le script. Le fichier à part peut aussi aller à côté du script, si ce script a son propre dossier.
 
 ## Les mots-clés
 
@@ -146,7 +168,7 @@ L'éclair à côté du nom d'un mod se remplit avec ce que le mod raconte à l'o
 
 Les points se partagent : expliquer la moitié de tes réglages donne la moitié des points. Les réglages techniques ne comptent pas. Si ton mod n'a que des interrupteurs, `@info` rapporte aussi les points des plages. Un mod qui n'a rien à régler n'a pas d'éclair.
 
-À 100 %, l'éclair crépite. [No Man's Bill](../cadeau/METADATA/REALITY/TABLES/BASEBUILDINGOBJECTSTABLE.EXML), le petit mod offert avec l'outil, y arrive avec un seul commentaire. Tu peux partir de lui.
+À 100 %, l'éclair crépite. [No Man's Bill](../cadeau/nmsMCM_infos.txt), le petit mod offert avec l'outil, y arrive avec un seul fichier texte. Tu peux partir de lui.
 
 ## Vérifier ton travail
 
@@ -159,31 +181,5 @@ Ouvre l'outil, choisis ton mod et clique sur l'éclair. Tu verras ce qui manque,
 - Donne à chaque élément son `_id`.
 - Garde le même nom de dossier d'une version à l'autre, pour que les joueurs conservent leurs réglages. Un numéro de version à la fin ne gêne pas.
 - Dans un commentaire `.EXML`, n'écris jamais deux tirets à la suite (`--`) : le XML l'interdit.
+- Un texte s'arrête au mot-clé suivant ou à une ligne vide. Après une ligne vide, tu peux écrire des notes pour toi.
 - Tout s'affiche en texte simple : les liens et le HTML ne marchent pas.
-
-## Si tu préfères un fichier à part
-
-Mets `nms-mod-config.json` dans le dossier de ton mod. Il accepte les mêmes choses sous une autre forme, et l'emporte sur les commentaires. `low` et `high` sont la plage, `min` et `max` les bornes, `factor` le `x0.5` d'un préréglage.
-
-```json
-{
- "format": 1,
- "name": "Faster Jetpack",
- "author": "You",
- "nexus": 1234,
- "description": { "en": "Fly higher, for longer.", "fr": "Vole plus haut, plus longtemps." },
- "settings": {
-  "JetpackMaxUpSpeed": {
-   "label": { "en": "Climb speed", "fr": "Vitesse de montée" },
-   "info": { "en": "Higher makes you climb faster.", "fr": "Plus haut, tu montes plus vite." },
-   "warning": { "en": "Above 200, the ground may load too late.", "fr": "Au-delà de 200, le sol peut charger trop tard." },
-   "vanilla": 30, "min": 1, "low": 10, "high": 200, "step": 5
-  },
-  "BIOROOM/Rate": { "info": "Power used by the biodome.", "unit": "kP" }
- },
- "presets": [
-  { "name": "Vanilla", "factor": 1 },
-  { "name": { "en": "Rocket", "fr": "Fusée" }, "info": "Hold on tight.", "values": { "JetpackMaxUpSpeed": 120 } }
- ]
-}
-```
