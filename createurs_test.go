@@ -196,7 +196,7 @@ func TestGuideExamples(t *testing.T) {
 	for _, g := range []string{"mod-authors", "createurs-de-mods"} {
 		b, _ := os.ReadFile("docs/" + g + ".md")
 		get := func(k string) string {
-			m := regexp.MustCompile("(?s)```" + k + "\r?\n(.*?)```").FindSubmatch(b)
+			m := regexp.MustCompile("(?s)```" + k + "\r?\n([@<-].*?)```").FindSubmatch(b)
 			return strings.ReplaceAll(string(m[1]), "\r", "")
 		}
 		txt, inline, lua := get(""), get("xml"), get("lua")
