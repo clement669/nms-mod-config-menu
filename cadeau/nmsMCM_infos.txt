@@ -48,31 +48,71 @@ Guide: https://github.com/clement669/nms-mod-config-menu/blob/main/docs/mod-auth
 
 Every value below is written as in the game: power use is negative.
 Settings without their own step use the one above, 1.
-@setting CARBONPLANTER/DependentRate   @vanilla -5   @range -15..-1
+
+@section Production
+  @section.fr Production
+  @section.es Producción
+  @section.pt Produção
+  @section.de Produktion
+@setting U_EXTRACTOR_S/DependentRate   @vanilla -50  @range -150..-1 @step 5
+@setting U_GASEXTRACTOR/DependentRate  @vanilla -50  @range -150..-1 @step 5
+@setting FRE_ROOM_EXTR/DependentRate   @vanilla -50  @range -150..-1 @step 5
+
+@section Farming
+  @section.fr Cultures et élevage
+  @section.es Cultivo y cría
+  @section.pt Cultivo e criação
+  @section.de Anbau und Zucht
+@setting BIOROOM/Rate                  @vanilla -50  @range -150..-1 @step 5
 @setting PLANTERMEGA/Rate              @vanilla -20  @range -60..-1  @step 5
 @setting PLANTER/Rate                  @vanilla -5   @range -15..-1
-@setting TELEPORTER_F/Rate             @vanilla -20  @range -60..-1  @step 5
-@setting TELEPORTER/Rate               @vanilla -20  @range -60..-1  @step 5
-@setting U_MINIPORTAL/DependentRate    @vanilla -5   @range -15..-1
-@setting U_MINIPORTAL_CV/DependentRate @vanilla -5   @range -15..-1
-@setting DRESSING_TABLE/Rate           @vanilla -50  @range -150..-1 @step 5
+@setting CARBONPLANTER/DependentRate   @vanilla -5   @range -15..-1
+@setting B_WALL_PLAN0/Rate             @vanilla -20  @range -60..-1  @step 5
 @setting CREATURE_FARM/Rate            @vanilla -20  @range -60..-1  @step 5
 @setting CREATURE_FEED/Rate            @vanilla -20  @range -60..-1  @step 5
-@setting BASE_AQUARIUM/Rate            @vanilla -5   @range -15..-1
+
+@section Teleporters
+  @section.fr Téléporteurs
+  @section.es Teletransportadores
+  @section.pt Teletransportadores
+  @section.de Teleporter
+@setting TELEPORTER/Rate               @vanilla -20  @range -60..-1  @step 5
+@setting TELEPORTER_F/Rate             @vanilla -20  @range -60..-1  @step 5
+@setting U_MINIPORTAL/DependentRate    @vanilla -5   @range -15..-1
+@setting U_MINIPORTAL_CV/DependentRate @vanilla -5   @range -15..-1
+
+@section Rooms and doors
+  @section.fr Pièces et portes
+  @section.es Habitaciones y puertas
+  @section.pt Salas e portas
+  @section.de Räume und Türen
+@setting MAINROOM/Rate                 @vanilla -10  @range -30..-1
+@setting MAINROOMCUBE/Rate             @vanilla -10  @range -30..-1
 @setting CUBEROOM/Rate                 @vanilla -5   @range -15..-1
 @setting CUBEROOMCURVED/Rate           @vanilla -5   @range -15..-1
 @setting CURVEDCUBEROOF/Rate           @vanilla -5   @range -15..-1
-@setting MAINROOM/Rate                 @vanilla -10  @range -30..-1
-@setting MAINROOMCUBE/Rate             @vanilla -10  @range -30..-1
-@setting BIOROOM/Rate                  @vanilla -50  @range -150..-1 @step 5
 @setting MAINROOM_WATER/Rate           @vanilla -10  @range -30..-1
 @setting MAINROOMCUBE_W/Rate           @vanilla -30  @range -90..-1  @step 5
-@setting BYTEBEAT/DependentRate        @vanilla -3   @range -9..-1
-@setting SET_BYTEBEAT/DependentRate    @vanilla -3   @range -9..-1
-@setting U_EXTRACTOR_S/DependentRate   @vanilla -50  @range -150..-1 @step 5
-@setting U_GASEXTRACTOR/DependentRate  @vanilla -50  @range -150..-1 @step 5
+@setting BUILDDOOR_WATER/Rate          @vanilla -2   @range -6..-1
+
+@section Comfort and health
+  @section.fr Confort et soins
+  @section.es Confort y salud
+  @section.pt Conforto e saúde
+  @section.de Komfort und Gesundheit
+@setting DRESSING_TABLE/Rate           @vanilla -50  @range -150..-1 @step 5
 @setting HEALTHSTATION/Rate            @vanilla -10  @range -30..-1
 @setting SHIELDSTATION/Rate            @vanilla -10  @range -30..-1
+@setting B_WALL_CANT0/Rate             @vanilla -20  @range -60..-1  @step 5
+@setting BASE_AQUARIUM/Rate            @vanilla -5   @range -15..-1
+@setting BYTEBEAT/DependentRate        @vanilla -3   @range -9..-1
+@setting SET_BYTEBEAT/DependentRate    @vanilla -3   @range -9..-1
+
+@section Storage
+  @section.fr Stockage
+  @section.es Almacenamiento
+  @section.pt Armazenamento
+  @section.de Lager
 @setting CONTAINER0/Rate               @vanilla -5   @range -15..-1
 @setting CONTAINER1/Rate               @vanilla -5   @range -15..-1
 @setting CONTAINER2/Rate               @vanilla -5   @range -15..-1
@@ -83,10 +123,6 @@ Settings without their own step use the one above, 1.
 @setting CONTAINER7/Rate               @vanilla -5   @range -15..-1
 @setting CONTAINER8/Rate               @vanilla -5   @range -15..-1
 @setting CONTAINER9/Rate               @vanilla -5   @range -15..-1
-@setting BUILDDOOR_WATER/Rate          @vanilla -2   @range -6..-1
-@setting FRE_ROOM_EXTR/DependentRate   @vanilla -50  @range -150..-1 @step 5
-@setting B_WALL_PLAN0/Rate             @vanilla -20  @range -60..-1  @step 5
-@setting B_WALL_CANT0/Rate             @vanilla -20  @range -60..-1  @step 5
 
 @preset On the House = x0.1
   @preset.fr Facture offerte

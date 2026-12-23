@@ -14,8 +14,10 @@
   <div class="foot"><button id="upd" data-view="update" hidden></button><button id="clash" data-view="conflicts" hidden></button><button data-view="history"></button><button data-view="help"></button><button data-view="paths"></button></div>
 </nav>
 <main id="main" tabindex="-1"><div id="view"></div></main>
-<div id="bar" inert><span id="count"></span><button id="undo" class="plain"></button><button id="save" class="primary"></button></div>
+<div id="review" role="region" hidden></div>
+<div id="bar" inert><button id="count" aria-expanded="false" aria-controls="review"><span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button><button id="undo" class="plain"></button><button id="save" class="primary"></button></div>
 <div id="menu" role="menu" hidden></div>
+<div id="say2" class="sr" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/lenis.js"></script>
 <script src="/app.js"></script>

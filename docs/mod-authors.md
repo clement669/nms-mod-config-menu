@@ -114,6 +114,7 @@ Ship the `.lua` file in your mod's folder, with the same name as in `ModScript`.
 | `@limits 0..500` | Hard limits. The tool refuses anything beyond. |
 | `@step 5` | How much the + and − buttons, and the slider, change this setting. Each setting has its own. |
 | `@unit s` | Shown after the value, 8 characters at most. |
+| `@section Speed` | Puts it in a category, see below. |
 | `@advanced` | Hides it behind "technical settings". |
 
 **One step for all, or one for each.** Write `@step` at the top, before the first `@setting`, and it becomes the default for every setting in the mod. Any setting can still have its own, which wins:
@@ -140,6 +141,20 @@ Any number above 0 works. Whole numbers always move by at least 1, unless you gi
 `@group BIOROOM Biodome` gives an object a readable name.
 
 Write values as they are in the file. In the game's files, power use is negative, so a biodome goes from `-150` to `-1`. The tool shows it the right way round.
+
+**Categories.** Got many settings? Write `@section`, then list the settings that belong to it. The page follows your order:
+
+```
+@section Speed
+  @section.fr Vitesse
+@setting JetpackMaxUpSpeed @step 5
+@setting JetpackFillRate   @step 0.1
+
+@section Safety
+@setting ShieldRechargeRate
+```
+
+Beside a value, `@section Speed` only sorts that value. An empty `@section` ends the current one.
 
 **Presets**
 

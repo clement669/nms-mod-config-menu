@@ -1,5 +1,31 @@
 # Nouveautés
 
+## 1.11.0
+
+### English
+
+- A home page: your profile, your mods, any conflict, your latest changes, and a button to start the game.
+- See your changes before saving: click "settings changed" for the before and after of each one, and undo them one by one.
+- Categories in long lists. No Man's Bill is now sorted into production, farming, teleporters, rooms, comfort and storage. Mod authors can do the same with `@section`.
+- When you pick a preset, the values slide to their new position.
+- Search with the keyboard: arrows to browse, Enter to go straight to the setting.
+- Choose a light or dark look, or let the tool follow Windows.
+- Messages now appear in the title bar and no longer cover the page.
+- Main buttons take the profile's colour. Red is kept for deleting.
+- When every setting has the same name, it is written once.
+
+### Français
+
+- Une page d'accueil : ton profil, tes mods, les conflits éventuels, tes derniers changements et un bouton pour lancer le jeu.
+- Tes changements avant d'enregistrer : clique sur « réglages modifiés » pour voir l'avant et l'après de chacun, et les annuler un par un.
+- Des catégories dans les longues listes. No Man's Bill est maintenant rangé en production, cultures, téléporteurs, pièces, confort et stockage. Les auteurs de mods peuvent faire pareil avec `@section`.
+- Quand tu choisis un préréglage, les valeurs glissent vers leur nouvelle position.
+- La recherche au clavier : les flèches pour parcourir, Entrée pour aller droit au réglage.
+- Choisis une apparence claire ou sombre, ou laisse l'outil suivre Windows.
+- Les messages s'affichent dans la barre de titre et ne cachent plus la page.
+- Les boutons principaux prennent la couleur du profil. Le rouge est gardé pour ce qui supprime.
+- Quand tous les réglages portent le même nom, il n'est écrit qu'une fois.
+
 ## 1.10.1
 
 ### English

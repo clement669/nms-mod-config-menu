@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -255,7 +256,10 @@ func TestGiftUpdate(t *testing.T) {
 		t.Fatalf("%+v", m.Score)
 	}
 	// Une version plus ancienne, avec un réglage changé : la mise à jour le garde.
-	p := m.Params[len(m.Params)-1]
+	dome := func(m *Mod) *Param {
+		return m.Params[slices.IndexFunc(m.Params, func(p *Param) bool { return p.rawGroup == "BIOROOM" })]
+	}
+	p := dome(m)
 	if _, err := a.save([]Change{{p.ID, "-7"}}); err != nil {
 		t.Fatal(err)
 	}
@@ -272,7 +276,7 @@ func TestGiftUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	m = mod(t, a, giftFolder)
-	if _, err := os.Stat(old); err == nil || a.gift().Old || m.Params[len(m.Params)-1].Value != "-7" {
+	if _, err := os.Stat(old); err == nil || a.gift().Old || dome(m).Value != "-7" {
 		t.Fatal("mise à jour")
 	}
 }
@@ -346,5 +350,21 @@ func TestCommentedValues(t *testing.T) {
 	}
 	if s != "BE" {
 		t.Fatal(s)
+	}
+}
+
+func TestSections(t *testing.T) {
+	a := fakeGame(t)
+	addMod(t, a, "Rang", map[string]string{"GCX.GLOBAL.EXML": `<Data><Property name="A" value="1.0" /><Property name="B" value="1.0" /><Property name="C" value="1.0" /><Property name="D" value="1.0" />
+<Property name="E" value="1.0" /> <!-- @info Seule. @section Alone @section.fr Seul -->
+</Data>`,
+		infosName: "@section Move\n@section.fr Bouger\n@setting D @info d\n@setting B @info b\n@section Look\n@setting A @info a\n@section\n@setting C @info c\n@preset P = A 2\n"})
+	m := mod(t, a, "Rang")
+	s := ""
+	for _, p := range m.Params {
+		s += p.Name + ":" + p.Section + " "
+	}
+	if s != "D:Bouger B:Bouger A:Look E:Seul C: " || len(m.Score.Problems) != 0 || len(m.Presets) != 1 {
+		t.Fatal(s, m.Score)
 	}
 }

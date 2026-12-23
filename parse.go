@@ -33,6 +33,7 @@ type Param struct {
 	Game     string   `json:"game,omitempty"`
 	Unit     string   `json:"unit,omitempty"`
 	Comment  string   `json:"comment,omitempty"`
+	Section  string   `json:"section,omitempty"` // rangement voulu par l\'auteur
 	Min      *float64 `json:"min,omitempty"`
 	Max      *float64 `json:"max,omitempty"`
 	Low      *float64 `json:"low,omitempty"` // bornes conseillées, dépassables

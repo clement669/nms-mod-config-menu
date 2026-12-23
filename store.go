@@ -21,6 +21,7 @@ type App struct {
 		Folded             bool // liste des mods sans réglage repliée
 		PlainCursor        bool // pointeur de Windows
 		GameStamp          string
+		Theme              string // "", light ou dark
 		NoGift             bool
 		Win                WinPos
 	}

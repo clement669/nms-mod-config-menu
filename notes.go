@@ -14,7 +14,9 @@ import (
 // Leur texte devient un Manifest, le même que celui de nms-mod-config.json.
 
 var headTags = []string{"mod", "author", "about", "nexus", "setting", "group", "preset"}
-var valueTags = []string{"label", "info", "warning", "vanilla", "range", "limits", "step", "unit", "advanced"}
+
+// @section range les réglages qui suivent, ou la seule valeur qu'il accompagne.
+var valueTags = []string{"label", "info", "warning", "vanilla", "range", "limits", "step", "unit", "advanced", "section"}
 
 var noteRe = regexp.MustCompile(`(^|[\s\-])@([A-Za-z]+)(?:\.(en|fr|es|pt|de))?\b`)
 
@@ -204,13 +206,31 @@ func (f *Manifest) read(text string, s *Setting) {
 	for _, o := range odd {
 		f.problem("pb_tag", o)
 	}
-	key, ps := "", (*Preset)(nil)
+	key, ps, sect, beside := "", (*Preset)(nil), Text(nil), s != nil
 	keep := func() {
 		if key != "" {
 			f.Settings[key] = *s
 		}
 	}
 	for _, t := range tags {
+		if t.name == "section" {
+			if t.lang == "" { // une section vide ferme la précédente
+				keep()
+				if sect = nil; t.text != "" {
+					sect = Text{}
+				}
+				if !beside {
+					key, ps, s = "", nil, nil
+				}
+			}
+			if sect != nil && t.text != "" {
+				sect.set(t.lang, t.text)
+			}
+			if beside && s != nil {
+				s.Section = sect
+			}
+			continue
+		}
 		if t.text == "" && t.name != "advanced" && t.name != "setting" { // modèle pas encore rempli
 			if t.name == "preset" && t.lang == "" {
 				keep()
@@ -221,6 +241,9 @@ func (f *Manifest) read(text string, s *Setting) {
 		if slices.Contains(headTags, t.name) && t.name != "preset" {
 			keep()
 			key, ps, s = "", nil, nil
+		}
+		if t.name == "setting" {
+			f.rank[t.text] = len(f.rank) + 1
 		}
 		switch t.name {
 		case "mod":
@@ -244,7 +267,9 @@ func (f *Manifest) read(text string, s *Setting) {
 		case "setting":
 			key = t.text
 			x := f.Settings[key]
-			s = &x
+			if s = &x; sect != nil {
+				s.Section = sect
+			}
 			continue
 		case "preset":
 			if t.lang != "" { // le nom traduit du préréglage en cours
@@ -382,7 +407,7 @@ func (f *Manifest) infos(b []byte) bool {
 }
 
 func newManifest() *Manifest {
-	return &Manifest{Groups: map[string]Text{}, Settings: map[string]Setting{}, at: map[*Param]Setting{}}
+	return &Manifest{Groups: map[string]Text{}, Settings: map[string]Setting{}, at: map[*Param]Setting{}, rank: map[string]int{}}
 }
 
 // --- Le score de compatibilité ---

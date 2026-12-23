@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"embed"
 	"encoding/hex"
@@ -91,7 +92,10 @@ func main() {
 		}
 		b, _ := ui.ReadFile("ui/index.html")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(b)
+		mu.Lock()
+		th := a.cfg.Theme
+		mu.Unlock()
+		w.Write(bytes.Replace(b, []byte("<html "), []byte(`<html data-theme="`+th+`" `), 1))
 	})
 	mux.HandleFunc("/live", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("t") != tok {
@@ -184,10 +188,16 @@ func main() {
 				return nil, explain(err, "config.json")
 			}
 		}
-		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded, "plain": a.cfg.PlainCursor})
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded, "plain": a.cfg.PlainCursor, "version": version})
 	})
 	api("fold", func(q req) (any, error) {
 		a.cfg.Folded = q.Enabled
+		return map[string]any{}, a.saveCfg()
+	})
+	api("theme", func(q req) (any, error) {
+		if a.cfg.Theme = ""; q.Name == "light" || q.Name == "dark" {
+			a.cfg.Theme = q.Name
+		}
 		return map[string]any{}, a.saveCfg()
 	})
 	api("cursor", func(q req) (any, error) {

@@ -56,6 +56,7 @@ func (t Text) in(lang string, limit int) (string, string) {
 
 type Setting struct {
 	Label, Info, Warning Text
+	Section              Text
 	Unit                 string
 	Step                 float64
 	Min, Max, Low, High  *float64
@@ -81,6 +82,7 @@ type Manifest struct {
 	Step              float64 // pas par défaut de tous les réglages
 
 	at       map[*Param]Setting // ce qui est écrit à côté d'une valeur
+	rank     map[string]int     // ordre dans lequel l'auteur a listé ses réglages
 	problems []string           // ce que l'outil n'a pas compris
 }
 
@@ -296,6 +298,22 @@ func (a *App) enrich(m *Mod, f *Manifest) {
 		}
 	}
 	slices.Sort(f.problems)
+	// Avec des catégories, la page suit l'ordre de l'auteur ; ce qu'il n'a pas rangé vient après.
+	if slices.ContainsFunc(m.Params, func(p *Param) bool { return p.Section != "" }) {
+		at := func(p *Param) int {
+			if p.Section == "" {
+				return 1 << 30
+			}
+			n := 1 << 29
+			for _, x := range names(p) {
+				if i := f.rank[x]; i > 0 {
+					n = i // le nom le plus précis vient en dernier
+				}
+			}
+			return n
+		}
+		slices.SortStableFunc(m.Params, func(x, y *Param) int { return at(x) - at(y) })
+	}
 }
 
 // setStep fixe le pas d'un réglage. Un pas à virgule dit que ce réglage accepte
@@ -318,6 +336,9 @@ func (a *App) apply(p *Param, s Setting) {
 		if l != "" && l != a.lang {
 			p.Doc = l
 		}
+	}
+	if t, _ := s.Section.in(a.lang, 40); t != "" {
+		p.Section = t
 	}
 	if t, _ := s.Label.in(a.lang, 60); t != "" {
 		p.Label, p.named = t, true

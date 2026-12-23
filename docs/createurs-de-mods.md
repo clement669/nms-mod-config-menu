@@ -114,6 +114,7 @@ Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `
 | `@limits 0..500` | Les bornes absolues. L'outil refuse d'aller au-delà. |
 | `@step 5` | De combien les boutons + et −, et le curseur, changent ce réglage. Chacun a le sien. |
 | `@unit s` | Affichée après la valeur, 8 caractères au plus. |
+| `@section Speed` | Le range dans une catégorie, voir plus bas. |
 | `@advanced` | Le range dans les réglages techniques. |
 
 **Un pas pour tous, ou un pour chacun.** Écris `@step` en haut, avant le premier `@setting` : il devient la valeur par défaut de tous les réglages du mod. Chaque réglage peut quand même avoir le sien, qui l'emporte :
@@ -140,6 +141,20 @@ Tout nombre au-dessus de 0 convient, avec un point pour les décimales. Un nombr
 `@group.fr BIOROOM Biodôme` donne un nom lisible à un objet.
 
 Écris les valeurs telles qu'elles sont dans le fichier. Dans les fichiers du jeu, une consommation est négative : un biodôme va donc de `-150` à `-1`. L'outil l'affiche dans le bon sens.
+
+**Les catégories.** Tu as beaucoup de réglages ? Écris `@section`, puis liste les réglages qui en font partie. La page suit ton ordre :
+
+```
+@section Speed
+  @section.fr Vitesse
+@setting JetpackMaxUpSpeed @step 5
+@setting JetpackFillRate   @step 0.1
+
+@section Safety
+@setting ShieldRechargeRate
+```
+
+À côté d'une valeur, `@section Speed` ne range que cette valeur. Un `@section` vide ferme la catégorie en cours.
 
 **Les préréglages**
 
