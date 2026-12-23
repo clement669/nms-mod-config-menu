@@ -312,3 +312,27 @@ func TestDefaultStep(t *testing.T) {
 		t.Fatalf("%+v %+v", p[0], p[1])
 	}
 }
+
+func TestGiftKeepsUnknownChanges(t *testing.T) {
+	// Des valeurs changées avant que l'outil ne connaisse ce mod.
+	for _, folder := range []string{giftBefore, giftFolder} {
+		a := fakeGame(t)
+		b, _ := giftFS.ReadFile("cadeau/METADATA/REALITY/TABLES/BASEBUILDINGOBJECTSTABLE.EXML")
+		addMod(t, a, folder, map[string]string{"METADATA/REALITY/TABLES/BASEBUILDINGOBJECTSTABLE.EXML": strings.ReplaceAll(string(b), `value="-25"`, `value="-9"`)})
+		vals := func(m *Mod) (n int) {
+			for _, p := range m.Params {
+				if p.Value == "-9" {
+					n++
+				}
+			}
+			return
+		}
+		n := vals(mod(t, a, folder))
+		if err := a.installGift(); err != nil {
+			t.Fatal(err)
+		}
+		if n == 0 || vals(mod(t, a, giftFolder)) != n {
+			t.Fatal(folder, n)
+		}
+	}
+}

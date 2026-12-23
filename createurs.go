@@ -547,7 +547,7 @@ func (a *App) installGift() error {
 		for _, f := range []string{giftBefore, giftFolder} {
 			for _, m := range a.cur.Mods {
 				for _, p := range m.Params {
-					if m.Folder == f && !sameValue(p.Value, p.Orig) {
+					if m.Folder == f { // toutes : une valeur changée hors de l'outil compte aussi
 						keep[p.key] = p.Value
 					}
 				}
