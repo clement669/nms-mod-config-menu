@@ -109,13 +109,6 @@ func runWindow(url, data string, pos WinPos, save func(WinPos)) {
 		}
 		return float64(d) / 96
 	}
-	applyScale := func(h uintptr) {
-		if c := cr.GetController(); c != nil {
-			if c3 := c.GetICoreWebView2Controller3(); c3 != nil {
-				c3.PutRasterizationScale(scale(h))
-			}
-		}
-	}
 	show := func(h uintptr) {
 		if shown {
 			return
@@ -183,7 +176,6 @@ func runWindow(url, data string, pos WinPos, save func(WinPos)) {
 			r := (*rect)(ptr(l))
 			pSetWindowPos.Call(h, 0, uintptr(r.l), uintptr(r.t), uintptr(r.r-r.l), uintptr(r.b-r.t), 0x14)
 			if ready {
-				applyScale(h)
 				cr.Resize()
 			}
 			return 0
@@ -285,7 +277,10 @@ func runWindow(url, data string, pos WinPos, save func(WinPos)) {
 	}
 	cr.PutIsPasswordAutosaveEnabled(false)
 	cr.SetBackgroundColour(bg[0], bg[1], bg[2], 255)
-	applyScale(h)
+	// La bibliothèque coupe le suivi de l'échelle de l'écran : on le rétablit.
+	if c3 := cr.GetController().GetICoreWebView2Controller3(); c3 != nil {
+		c3.PutShouldDetectMonitorScaleChanges(true)
+	}
 	cr.Resize()
 	cr.Navigate(url)
 	user32.NewProc("SetTimer").Call(h, 1, 6000, 0)
