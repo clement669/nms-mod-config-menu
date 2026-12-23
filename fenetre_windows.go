@@ -127,6 +127,9 @@ func runWindow(url, data string, pos WinPos, save func(WinPos)) {
 		}
 		pShowWindow.Call(h, cmd)
 		user32.NewProc("SetForegroundWindow").Call(h)
+		cr.Hide() // créée dans une fenêtre cachée, la page ne se dessine qu'après ce rappel
+		cr.Show()
+		cr.Resize()
 		cr.Focus()
 	}
 
