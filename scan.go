@@ -12,27 +12,34 @@ import (
 )
 
 type Mod struct {
-	ID       string   `json:"id"`
-	Folder   string   `json:"folder"`
-	Name     string   `json:"name"`
-	Desc     string   `json:"desc"`
-	Enabled  bool     `json:"enabled"`
-	Listed   bool     `json:"listed"` // connu de GCMODSETTINGS
-	Order    int      `json:"order"`
-	Tool     bool     `json:"tool"`
-	Empty    bool     `json:"empty"`
-	Vortex   bool     `json:"vortex"`
-	Script   string   `json:"script,omitempty"`
-	Nexus    int      `json:"nexus"`
-	Files    int      `json:"files"`
-	Lost     int      `json:"lost"`    // réglages à remettre
-	Gone     int      `json:"gone"`    // réglages que le mod ne propose plus
-	Content  int      `json:"content"` // valeurs non affichées
-	Conflict []string `json:"conflicts,omitempty"`
-	Params   []*Param `json:"params"`
+	ID       string       `json:"id"`
+	Folder   string       `json:"folder"`
+	Name     string       `json:"name"`
+	Desc     string       `json:"desc"`
+	Enabled  bool         `json:"enabled"`
+	Listed   bool         `json:"listed"` // connu de GCMODSETTINGS
+	Order    int          `json:"order"`
+	Tool     bool         `json:"tool"`
+	Empty    bool         `json:"empty"`
+	Vortex   bool         `json:"vortex"`
+	Script   string       `json:"script,omitempty"`
+	Nexus    int          `json:"nexus"`
+	Author   string       `json:"author,omitempty"`
+	Rich     bool         `json:"rich"`          // livre un fichier pour l'outil
+	Bad      string       `json:"bad,omitempty"` // pourquoi ce fichier est illisible
+	Gift     bool         `json:"gift"`
+	Presets  []PresetCard `json:"presets,omitempty"`
+	Step     float64      `json:"step,omitempty"` // pas choisi par le joueur
+	Files    int          `json:"files"`
+	Lost     int          `json:"lost"`    // réglages à remettre
+	Gone     int          `json:"gone"`    // réglages que le mod ne propose plus
+	Content  int          `json:"content"` // valeurs non affichées
+	Conflict []string     `json:"conflicts,omitempty"`
+	Params   []*Param     `json:"params"`
 
 	dir      string
 	replaces []string
+	file     *Manifest
 }
 
 // Card est ce que l'interface montre d'un profil.
@@ -53,6 +60,7 @@ type State struct {
 	Steam     bool   `json:"steam"`
 	GameNew   bool   `json:"gameNew"` // le jeu a changé depuis la dernière fois
 	Diag      Diag   `json:"diag"`
+	Gift      Gift   `json:"gift"`
 	Profile   string `json:"profile"`
 	Profiles  []Card `json:"profiles"`
 
@@ -77,6 +85,7 @@ func (a *App) scan() *State {
 		return s
 	}
 	s.Found = true
+	s.Gift = a.gift()
 	type info struct {
 		on    bool
 		order int
@@ -139,6 +148,10 @@ func (a *App) scan() *State {
 			p.ID = fmt.Sprintf("%s-%d", m.ID, i)
 			s.params[p.ID] = p
 		}
+		m.Gift, m.Step = m.Folder == giftFolder, a.cfg.Steps[m.Folder]
+		if m.file != nil {
+			a.presets(m, m.file)
+		}
 	}
 	sort.SliceStable(s.Mods, func(i, j int) bool { return strings.ToLower(s.Mods[i].Name) < strings.ToLower(s.Mods[j].Name) })
 	a.saveState()
@@ -175,6 +188,15 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 			m.Name, m.Desc = v, a.d.Descs[k]
 		}
 	}
+	filepath.WalkDir(m.dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && scripts[strings.ToLower(d.Name())] != "" {
+			m.Script = scripts[strings.ToLower(d.Name())]
+		}
+		return nil
+	})
+	if !m.Tool {
+		m.file, m.Bad = a.manifest(m)
+	}
 	var exml []*Param
 	filepath.WalkDir(m.dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
@@ -187,10 +209,6 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		m.Files++
 		rel, _ := filepath.Rel(m.dir, p)
 		switch {
-		case strings.HasSuffix(n, ".lua"):
-			if s := scripts[n]; s != "" {
-				m.Script = s
-			}
 		case strings.HasSuffix(n, ".mbin"):
 			m.replaces = append(m.replaces, strings.ToUpper(filepath.ToSlash(rel)))
 		case strings.HasSuffix(n, ".exml") && !m.Tool:
@@ -200,10 +218,16 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 				return nil
 			}
 			ps, c := parseEXML(p, b)
-			if ps == nil {
-				m.Content += c
+			if m.file != nil {
+				// L'auteur a listé ses réglages : ils passent quoi qu'il arrive.
+				ps, _ = parseTree(p, b)
+				ps, c = m.file.pick(ps, &a.d)
+			} else {
+				if ps == nil {
+					m.Content += c
+				}
+				ps, c = a.d.sortParams(ps)
 			}
-			ps, c = a.d.sortParams(ps)
 			m.Content += c
 			h := sum(b)
 			for _, x := range ps {
@@ -240,12 +264,29 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		}
 	}
 	for _, p := range m.Params {
+		if p.rawGroup == "" {
+			p.rawGroup = p.Group
+		}
+		if g := a.vanilla(p, a.relOf(m, p)); g != "" {
+			p.Game = g
+		}
 		a.d.describe(p)
 		a.document(m, p)
 		for _, t := range p.twins {
 			t.Label = p.Label
 		}
 	}
+	if m.file != nil {
+		a.enrich(m, m.file)
+	}
+}
+
+func (a *App) relOf(m *Mod, p *Param) string {
+	r, err := filepath.Rel(m.dir, p.path)
+	if err != nil {
+		return ""
+	}
+	return r
 }
 
 func unxml(s string) string {

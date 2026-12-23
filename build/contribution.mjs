@@ -24,13 +24,14 @@ export function parse(body) {
   if (!nexus && !folder) throw Error('A Nexus Mods number or a folder name is needed.');
   if (!lang) throw Error('The language is missing.');
   const params = {};
-  for (const [set, label, help, warn, def, min, max, low, high] of rows('Settings')) {
+  for (const [set, label, help, warn, def, min, max, low, high, step] of rows('Settings')) {
     if (!/^[A-Za-z_][\w .\-]{0,79}$/.test(set)) throw Error(`"${text(set, 60)}" is not a valid setting name.`);
-    const p = { min: num(min), max: num(max), low: num(low), high: num(high), text: {} };
+    const p = { min: num(min), max: num(max), low: num(low), high: num(high), step: num(step), text: {} };
+    if (p.step <= 0) throw Error(`The step of ${set} must be above 0.`);
     if (def) p.default = text(def, 40);
     if (p.min > p.max || p.low > p.high || p.low < p.min || p.high > p.max) throw Error(`The limits of ${set} contradict each other.`);
     if (text(help, 400)) p.text[lang] = { l: text(label, 60), h: text(help, 400), w: text(warn, 300) || undefined };
-    if (Object.keys(p.text).length || [p.min, p.max, p.low, p.high].some(x => x !== undefined)) params[set] = p;
+    if (Object.keys(p.text).length || [p.min, p.max, p.low, p.high, p.step].some(x => x !== undefined)) params[set] = p;
   }
   for (const [set, l, label, help, warn] of rows('Translations (optional)')) {
     const k = (l || '').toLowerCase();

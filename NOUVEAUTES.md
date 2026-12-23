@@ -1,5 +1,25 @@
 # Nouveautés
 
+## 1.7.0
+
+### English
+
+- No Man's Bill, a small mod offered with the tool: choose how much power each part of your base uses. Four presets, from On the House to Peak Hours. You'll find it at the bottom of the list.
+- Mod authors can now ship their own page: explanations, warnings, sliders, presets and their name. The README has a guide.
+- Sliders, next to the number box, when a setting has a known range. A small mark shows the game's own value.
+- Choose the step of the + and − buttons, from 0.01 to 100. Hold Shift to go ten times faster.
+- The value without mods is now shown for thousands of the game's general settings.
+- The warning about setting power use to 0 now has its own block.
+
+### Français
+
+- No Man's Bill, un petit mod offert avec l'outil : choisis ce que chaque élément de ta base consomme. Quatre préréglages, de Facture offerte à Heures de pointe. Il est en bas de la liste.
+- Les auteurs de mods peuvent livrer leur propre page : explications, avertissements, curseurs, préréglages et leur nom. Le README contient un guide.
+- Des curseurs, à côté de la case, quand la plage d'un réglage est connue. Un petit repère montre la valeur du jeu.
+- Choisis le pas des boutons + et −, de 0,01 à 100. Garde Maj enfoncée pour aller dix fois plus vite.
+- La valeur sans mod s'affiche maintenant pour des milliers de réglages généraux du jeu.
+- L'avertissement sur la consommation à 0 a maintenant son propre bloc.
+
 ## 1.6.0
 
 ### English

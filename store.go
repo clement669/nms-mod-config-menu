@@ -21,6 +21,8 @@ type App struct {
 		Folded             bool // liste des mods sans réglage repliée
 		PlainCursor        bool // pointeur de Windows
 		GameStamp          string
+		Steps              map[string]float64
+		NoGift             bool
 		Win                WinPos
 	}
 	bld       builder
@@ -28,6 +30,7 @@ type App struct {
 	diag      Diag
 	nexus     map[string]int
 	docs      map[string]ModDoc
+	origin    map[string]decompiled
 	switching string // profil quitté, pendant un changement
 	want      Choice
 	own       bool // la lecture en cours suit une écriture de l'outil

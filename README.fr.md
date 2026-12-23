@@ -14,6 +14,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Il explique les réglages.** Survole-en un pour lire à quoi il sert, sa valeur de départ et, quand elle est connue, sa valeur sans mod. Si l'outil devine seulement d'après le nom, il le dit.
 - **Il a des profils.** Garde des réglages pour le solo et d'autres pour le multijoueur, chacun avec sa couleur, et passe de l'un à l'autre en une seconde.
 - **Il trouve le fauteur de troubles.** Si le jeu plante, la page Aide cherche avec toi le mod en cause.
+- **Il a des préréglages et des curseurs** pour les mods qui les prévoient. Un petit mod est offert avec : **No Man's Bill** règle ce que chaque élément de ta base consomme.
 - **Il active ou désactive un mod** d'un clic, sans rien supprimer.
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
 - **Il conserve tes réglages** quand un mod est mis à jour. Si la mise à jour les efface, un clic suffit pour les remettre.
@@ -49,9 +50,20 @@ Tu crées des mods, ou tu en connais bien un ? Remplis un tableau avec ses régl
 
 Le plus simple est le bouton **Documenter ce mod** dans l'outil : il ouvre le formulaire avec les réglages déjà listés. Chaque proposition est relue avant d'arriver chez les autres joueurs.
 
+## Tu crées des mods ?
+
+La plupart des mods marchent sans effort de ta part. Pour donner au tien la meilleure page :
+
+- **Partage des fichiers `.EXML`**, avec seulement les valeurs que tu changes. Les `.pak` et les `.MBIN` ne sont pas lisibles.
+- **Garde le même nom de dossier** d'une version à l'autre, pour que les joueurs conservent leurs réglages.
+- **Dans un script**, mets les valeurs à régler en haut, chacune avec un commentaire comme `-- original: 30`.
+- **Ajoute un fichier `nms-mod-config.json`** si tu veux aller plus loin : tes propres explications et avertissements, des curseurs, des préréglages, et ton nom sur la page.
+
+Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** décrit chaque champ, avec un exemple à copier.
+
 ## Bon à savoir
 
-- Il règle les mods, il ne les télécharge pas et ne les installe pas. Il fonctionne avec Vortex comme avec les mods installés à la main.
+- Il règle les mods, il ne les télécharge pas et ne les installe pas, à part le petit mod qu'il offre. Il fonctionne avec Vortex comme avec les mods installés à la main.
 - Certains mods n'ont rien à régler, comme un nouveau modèle ou une couleur. Ils sont listés pour que tu puisses les activer ou les désactiver.
 - Les mods livrés en fichiers `.pak` ou `.MBIN` ne sont pas lisibles : leurs réglages n'apparaissent pas.
 - Avec AMUMSS, tous tes scripts actifs sont recréés à chaque fois, ce qui peut prendre quelques minutes. Rien n'entre dans le jeu sans ton accord.

@@ -45,17 +45,18 @@ type Param struct {
 	Neg      bool     `json:"neg"` // consommation : négative dans le fichier, positive à l'écran
 
 	path, sha, base, key string
+	rawGroup             string // identifiant du groupe dans le fichier
 	start, end           int
 	twins                []*Param
 }
 
 // dictParam réunit le texte traduit et les limites d'un réglage connu.
 type dictParam struct {
-	L, H, W, G, U string
-	Min, Max      *float64
-	S             float64
-	A             bool // réglage technique
-	I             bool // déduit, sans documentation
+	L, H, W, G, U       string
+	Min, Max, Low, High *float64
+	S                   float64
+	A                   bool // réglage technique
+	I                   bool // déduit, sans documentation
 }
 
 const maxFile = 1 << 20
@@ -87,6 +88,15 @@ type node struct{ name, id string }
 // parseEXML lit les valeurs simples d'un correctif EXML. Le second résultat
 // compte les valeurs quand le fichier est trop gros pour être affiché.
 func parseEXML(path string, b []byte) ([]*Param, int) {
+	out, n := parseTree(path, b)
+	if n > maxParams {
+		return nil, n
+	}
+	return out, n
+}
+
+// parseTree lit toutes les valeurs d'un fichier, sans limite de nombre.
+func parseTree(path string, b []byte) ([]*Param, int) {
 	base := baseName(path)
 	var st []node
 	var out []*Param
@@ -149,11 +159,8 @@ func parseEXML(path string, b []byte) ([]*Param, int) {
 		}
 		key := base + chain + "/" + name
 		seen[key]++
-		out = append(out, &Param{Name: name, Value: val, Kind: k, Group: grp, Source: "exml", Advanced: k == "text",
+		out = append(out, &Param{Name: name, Value: val, Kind: k, Group: grp, rawGroup: grp, Source: "exml", Advanced: k == "text",
 			path: path, base: base, key: fmt.Sprintf("%s#%d", key, seen[key]), start: vs, end: ve})
-	}
-	if len(out) > maxParams {
-		return nil, len(out)
 	}
 	return out, len(out)
 }
@@ -459,7 +466,12 @@ func (d *dict) guess(p *Param) string {
 // describe ajoute le libellé et l'explication en français.
 func (d *dict) describe(p *Param) {
 	if e, ok := d.Params[p.Name]; ok {
+		g := p.Game
 		p.Label, p.Help, p.Warn, p.Game, p.Unit, p.Min, p.Max, p.Step = e.L, e.H, e.W, e.G, e.U, e.Min, e.Max, e.S
+		if g != "" {
+			p.Game = g
+		}
+		p.Low, p.High = e.Low, e.High
 		p.Advanced = p.Advanced || e.A
 		p.Guess = e.I
 	} else {
@@ -470,7 +482,7 @@ func (d *dict) describe(p *Param) {
 	if p.Source == "exml" && (p.Kind == "int") && p.Value != "" && (p.Name == "Rate" || p.Name == "DependentRate") {
 		if v, _ := strconv.Atoi(p.Value); v < 0 {
 			p.Label, p.Neg = T("use_l"), true
-			p.Help = T("use_h")
+			p.Help, p.Warn = T("use_h"), T("use_w")
 			z := 0.0
 			p.Max = &z
 		}

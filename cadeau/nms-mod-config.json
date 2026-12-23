@@ -1,0 +1,608 @@
+{
+ "format": 1,
+ "name": "No Man's Bill",
+ "author": "Clément Gagnot",
+ "description": {
+  "fr": "Choisis ce que chaque objet de ta base coûte en électricité, du plus gros extracteur à la petite jardinière. Au départ, la note est divisée par deux.",
+  "en": "Choose how much power each item in your base costs, from the biggest extractor to the smallest planter. Out of the box, the bill is cut in half.",
+  "es": "Elige cuánta energía cuesta cada objeto de tu base, del mayor extractor a la jardinera más pequeña. De entrada, la factura baja a la mitad.",
+  "pt": "Escolha quanta energia cada objeto da sua base custa, do maior extrator ao menor vaso. De início, a conta cai pela metade.",
+  "de": "Lege fest, wie viel Strom jedes Objekt deiner Basis kostet, vom größten Extraktor bis zum kleinsten Pflanzkasten. Zu Beginn ist die Rechnung halbiert."
+ },
+ "groups": {
+  "CARBONPLANTER": {
+   "en": "Carbon planter",
+   "fr": "Jardinière à carbone",
+   "es": "Jardinera de carbono",
+   "pt": "Vaso de carbono",
+   "de": "Kohlenstoff-Pflanzkasten"
+  },
+  "PLANTERMEGA": {
+   "en": "Large planter",
+   "fr": "Grande jardinière",
+   "es": "Jardinera grande",
+   "pt": "Vaso grande",
+   "de": "Großer Pflanzkasten"
+  },
+  "PLANTER": {
+   "en": "Small planter",
+   "fr": "Petite jardinière",
+   "es": "Jardinera pequeña",
+   "pt": "Vaso pequeno",
+   "de": "Kleiner Pflanzkasten"
+  },
+  "TELEPORTER_F": {
+   "en": "Freighter teleporter",
+   "fr": "Téléporteur de cargo",
+   "es": "Teletransportador de carguero",
+   "pt": "Teletransporte de cargueiro",
+   "de": "Frachter-Teleporter"
+  },
+  "TELEPORTER": {
+   "en": "Base teleporter",
+   "fr": "Téléporteur de base",
+   "es": "Teletransportador de base",
+   "pt": "Teletransporte de base",
+   "de": "Basis-Teleporter"
+  },
+  "U_MINIPORTAL": {
+   "en": "Short-range teleporter",
+   "fr": "Téléporteur courte portée",
+   "es": "Teletransportador de corto alcance",
+   "pt": "Teletransporte de curto alcance",
+   "de": "Kurzstreckenteleporter"
+  },
+  "U_MINIPORTAL_CV": {
+   "en": "Short-range teleporter (corvette)",
+   "fr": "Téléporteur courte portée (corvette)",
+   "es": "Teletransportador de corto alcance (corbeta)",
+   "pt": "Teletransporte de curto alcance (corveta)",
+   "de": "Kurzstreckenteleporter (Korvette)"
+  },
+  "DRESSING_TABLE": {
+   "en": "Appearance modifier",
+   "fr": "Modificateur d'apparence",
+   "es": "Modificador de apariencia",
+   "pt": "Modificador de aparência",
+   "de": "Aussehensmodifikator"
+  },
+  "CREATURE_FARM": {
+   "en": "Livestock unit",
+   "fr": "Unité d'élevage",
+   "es": "Unidad de ganado",
+   "pt": "Unidade de criação",
+   "de": "Viehzuchteinheit"
+  },
+  "CREATURE_FEED": {
+   "en": "Automatic feeder",
+   "fr": "Mangeoire automatique",
+   "es": "Comedero automático",
+   "pt": "Alimentador automático",
+   "de": "Futterautomat"
+  },
+  "BASE_AQUARIUM": {
+   "en": "Aquarium",
+   "fr": "Aquarium",
+   "es": "Acuario",
+   "pt": "Aquário",
+   "de": "Aquarium"
+  },
+  "CUBEROOM": {
+   "en": "Cuboid room",
+   "fr": "Pièce cubique",
+   "es": "Sala cúbica",
+   "pt": "Sala cúbica",
+   "de": "Würfelraum"
+  },
+  "CUBEROOMCURVED": {
+   "en": "Curved cuboid room",
+   "fr": "Pièce cubique arrondie",
+   "es": "Sala cúbica curva",
+   "pt": "Sala cúbica curva",
+   "de": "Gebogener Würfelraum"
+  },
+  "CURVEDCUBEROOF": {
+   "en": "Curved cuboid roof",
+   "fr": "Toit cubique arrondi",
+   "es": "Techo cúbico curvo",
+   "pt": "Teto cúbico curvo",
+   "de": "Gebogenes Würfeldach"
+  },
+  "MAINROOM": {
+   "en": "Cylindrical room",
+   "fr": "Pièce ronde",
+   "es": "Sala cilíndrica",
+   "pt": "Sala cilíndrica",
+   "de": "Zylinderraum"
+  },
+  "MAINROOMCUBE": {
+   "en": "Square room",
+   "fr": "Grande pièce carrée",
+   "es": "Sala cuadrada",
+   "pt": "Sala quadrada",
+   "de": "Quadratischer Raum"
+  },
+  "BIOROOM": {
+   "en": "Bio-dome",
+   "fr": "Biodôme",
+   "es": "Biodomo",
+   "pt": "Biodomo",
+   "de": "Biokuppel"
+  },
+  "MAINROOM_WATER": {
+   "en": "Underwater cylindrical room",
+   "fr": "Pièce ronde sous-marine",
+   "es": "Sala cilíndrica submarina",
+   "pt": "Sala cilíndrica subaquática",
+   "de": "Unterwasser-Zylinderraum"
+  },
+  "MAINROOMCUBE_W": {
+   "en": "Underwater square room",
+   "fr": "Grande pièce carrée sous-marine",
+   "es": "Sala cuadrada submarina",
+   "pt": "Sala quadrada subaquática",
+   "de": "Quadratischer Unterwasserraum"
+  },
+  "BYTEBEAT": {
+   "en": "ByteBeat device",
+   "fr": "Appareil ByteBeat",
+   "es": "Dispositivo ByteBeat",
+   "pt": "Aparelho ByteBeat",
+   "de": "ByteBeat-Gerät"
+  },
+  "SET_BYTEBEAT": {
+   "en": "ByteBeat device (settlement)",
+   "fr": "Appareil ByteBeat (colonie)",
+   "es": "Dispositivo ByteBeat (asentamiento)",
+   "pt": "Aparelho ByteBeat (assentamento)",
+   "de": "ByteBeat-Gerät (Siedlung)"
+  },
+  "U_EXTRACTOR_S": {
+   "en": "Mineral extractor",
+   "fr": "Extracteur de minerai",
+   "es": "Extractor de minerales",
+   "pt": "Extrator de minerais",
+   "de": "Mineralextraktor"
+  },
+  "U_GASEXTRACTOR": {
+   "en": "Gas extractor",
+   "fr": "Extracteur de gaz",
+   "es": "Extractor de gas",
+   "pt": "Extrator de gás",
+   "de": "Gasextraktor"
+  },
+  "HEALTHSTATION": {
+   "en": "Health station",
+   "fr": "Station de santé",
+   "es": "Estación de salud",
+   "pt": "Estação de saúde",
+   "de": "Gesundheitsstation"
+  },
+  "SHIELDSTATION": {
+   "en": "Hazard protection station",
+   "fr": "Station de protection",
+   "es": "Estación de protección",
+   "pt": "Estação de proteção",
+   "de": "Schutzstation"
+  },
+  "CONTAINER0": {
+   "en": "Storage container 0",
+   "fr": "Conteneur 0",
+   "es": "Contenedor 0",
+   "pt": "Contêiner 0",
+   "de": "Lagerbehälter 0"
+  },
+  "CONTAINER1": {
+   "en": "Storage container 1",
+   "fr": "Conteneur 1",
+   "es": "Contenedor 1",
+   "pt": "Contêiner 1",
+   "de": "Lagerbehälter 1"
+  },
+  "CONTAINER2": {
+   "en": "Storage container 2",
+   "fr": "Conteneur 2",
+   "es": "Contenedor 2",
+   "pt": "Contêiner 2",
+   "de": "Lagerbehälter 2"
+  },
+  "CONTAINER3": {
+   "en": "Storage container 3",
+   "fr": "Conteneur 3",
+   "es": "Contenedor 3",
+   "pt": "Contêiner 3",
+   "de": "Lagerbehälter 3"
+  },
+  "CONTAINER4": {
+   "en": "Storage container 4",
+   "fr": "Conteneur 4",
+   "es": "Contenedor 4",
+   "pt": "Contêiner 4",
+   "de": "Lagerbehälter 4"
+  },
+  "CONTAINER5": {
+   "en": "Storage container 5",
+   "fr": "Conteneur 5",
+   "es": "Contenedor 5",
+   "pt": "Contêiner 5",
+   "de": "Lagerbehälter 5"
+  },
+  "CONTAINER6": {
+   "en": "Storage container 6",
+   "fr": "Conteneur 6",
+   "es": "Contenedor 6",
+   "pt": "Contêiner 6",
+   "de": "Lagerbehälter 6"
+  },
+  "CONTAINER7": {
+   "en": "Storage container 7",
+   "fr": "Conteneur 7",
+   "es": "Contenedor 7",
+   "pt": "Contêiner 7",
+   "de": "Lagerbehälter 7"
+  },
+  "CONTAINER8": {
+   "en": "Storage container 8",
+   "fr": "Conteneur 8",
+   "es": "Contenedor 8",
+   "pt": "Contêiner 8",
+   "de": "Lagerbehälter 8"
+  },
+  "CONTAINER9": {
+   "en": "Storage container 9",
+   "fr": "Conteneur 9",
+   "es": "Contenedor 9",
+   "pt": "Contêiner 9",
+   "de": "Lagerbehälter 9"
+  },
+  "BUILDDOOR_WATER": {
+   "en": "Underwater door",
+   "fr": "Porte sous-marine",
+   "es": "Puerta submarina",
+   "pt": "Porta subaquática",
+   "de": "Unterwassertür"
+  },
+  "FRE_ROOM_EXTR": {
+   "en": "Freighter extractor room",
+   "fr": "Salle d'extraction du cargo",
+   "es": "Sala de extracción del carguero",
+   "pt": "Sala de extração do cargueiro",
+   "de": "Extraktorraum des Frachters"
+  },
+  "B_WALL_PLAN0": {
+   "en": "Wall with planter",
+   "fr": "Mur avec jardinière",
+   "es": "Pared con jardinera",
+   "pt": "Parede com vaso",
+   "de": "Wand mit Pflanzkasten"
+  },
+  "B_WALL_CANT0": {
+   "en": "Wall with canteen",
+   "fr": "Mur avec cantine",
+   "es": "Pared con cantina",
+   "pt": "Parede com cantina",
+   "de": "Wand mit Kantine"
+  }
+ },
+ "settings": {
+  "Rate": {
+   "label": {
+    "fr": "Consommation",
+    "en": "Power use",
+    "es": "Consumo",
+    "pt": "Consumo",
+    "de": "Stromverbrauch"
+   },
+   "info": {
+    "fr": "Courant demandé par l'objet. Plus le nombre est grand, plus il consomme.",
+    "en": "Power the object needs. The higher the number, the more it uses.",
+    "es": "Energía que pide el objeto. Cuanto mayor es el número, más consume.",
+    "pt": "Energia que o objeto pede. Quanto maior o número, mais consome.",
+    "de": "Strombedarf des Objekts. Je höher die Zahl, desto mehr verbraucht es."
+   },
+   "warning": {
+    "fr": "Évite 0 : l'objet pourrait ne plus réagir aux interrupteurs.",
+    "en": "Avoid 0: the object might stop reacting to switches.",
+    "es": "Evita 0: el objeto podría dejar de reaccionar a los interruptores.",
+    "pt": "Evite 0: o objeto pode parar de reagir aos interruptores.",
+    "de": "Vermeide 0: Das Objekt reagiert sonst vielleicht nicht mehr auf Schalter."
+   },
+   "unit": "kP",
+   "step": 1
+  },
+  "DependentRate": {
+   "label": {
+    "fr": "Consommation",
+    "en": "Power use",
+    "es": "Consumo",
+    "pt": "Consumo",
+    "de": "Stromverbrauch"
+   },
+   "info": {
+    "fr": "Courant demandé par l'objet. Plus le nombre est grand, plus il consomme.",
+    "en": "Power the object needs. The higher the number, the more it uses.",
+    "es": "Energía que pide el objeto. Cuanto mayor es el número, más consume.",
+    "pt": "Energia que o objeto pede. Quanto maior o número, mais consome.",
+    "de": "Strombedarf des Objekts. Je höher die Zahl, desto mehr verbraucht es."
+   },
+   "warning": {
+    "fr": "Évite 0 : l'objet pourrait ne plus réagir aux interrupteurs.",
+    "en": "Avoid 0: the object might stop reacting to switches.",
+    "es": "Evita 0: el objeto podría dejar de reaccionar a los interruptores.",
+    "pt": "Evite 0: o objeto pode parar de reagir aos interruptores.",
+    "de": "Vermeide 0: Das Objekt reagiert sonst vielleicht nicht mehr auf Schalter."
+   },
+   "unit": "kP",
+   "step": 1
+  },
+  "CARBONPLANTER/DependentRate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "PLANTERMEGA/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  },
+  "PLANTER/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "TELEPORTER_F/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  },
+  "TELEPORTER/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  },
+  "U_MINIPORTAL/DependentRate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "U_MINIPORTAL_CV/DependentRate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "DRESSING_TABLE/Rate": {
+   "vanilla": -50,
+   "low": -150,
+   "high": -1
+  },
+  "CREATURE_FARM/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  },
+  "CREATURE_FEED/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  },
+  "BASE_AQUARIUM/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CUBEROOM/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CUBEROOMCURVED/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CURVEDCUBEROOF/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "MAINROOM/Rate": {
+   "vanilla": -10,
+   "low": -30,
+   "high": -1
+  },
+  "MAINROOMCUBE/Rate": {
+   "vanilla": -10,
+   "low": -30,
+   "high": -1
+  },
+  "BIOROOM/Rate": {
+   "vanilla": -50,
+   "low": -150,
+   "high": -1
+  },
+  "MAINROOM_WATER/Rate": {
+   "vanilla": -10,
+   "low": -30,
+   "high": -1
+  },
+  "MAINROOMCUBE_W/Rate": {
+   "vanilla": -30,
+   "low": -90,
+   "high": -1
+  },
+  "BYTEBEAT/DependentRate": {
+   "vanilla": -3,
+   "low": -9,
+   "high": -1
+  },
+  "SET_BYTEBEAT/DependentRate": {
+   "vanilla": -3,
+   "low": -9,
+   "high": -1
+  },
+  "U_EXTRACTOR_S/DependentRate": {
+   "vanilla": -50,
+   "low": -150,
+   "high": -1
+  },
+  "U_GASEXTRACTOR/DependentRate": {
+   "vanilla": -50,
+   "low": -150,
+   "high": -1
+  },
+  "HEALTHSTATION/Rate": {
+   "vanilla": -10,
+   "low": -30,
+   "high": -1
+  },
+  "SHIELDSTATION/Rate": {
+   "vanilla": -10,
+   "low": -30,
+   "high": -1
+  },
+  "CONTAINER0/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER1/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER2/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER3/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER4/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER5/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER6/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER7/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER8/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "CONTAINER9/Rate": {
+   "vanilla": -5,
+   "low": -15,
+   "high": -1
+  },
+  "BUILDDOOR_WATER/Rate": {
+   "vanilla": -2,
+   "low": -6,
+   "high": -1
+  },
+  "FRE_ROOM_EXTR/DependentRate": {
+   "vanilla": -50,
+   "low": -150,
+   "high": -1
+  },
+  "B_WALL_PLAN0/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  },
+  "B_WALL_CANT0/Rate": {
+   "vanilla": -20,
+   "low": -60,
+   "high": -1
+  }
+ },
+ "presets": [
+  {
+   "id": "on-the-house",
+   "name": {
+    "fr": "Facture offerte",
+    "en": "On the House",
+    "es": "Invita la casa",
+    "pt": "Por conta da casa",
+    "de": "Geht aufs Haus"
+   },
+   "info": {
+    "fr": "Presque rien à payer : un dixième de la consommation du jeu.",
+    "en": "Next to nothing: a tenth of the game's power use.",
+    "es": "Casi gratis: una décima parte del consumo del juego.",
+    "pt": "Quase de graça: um décimo do consumo do jogo.",
+    "de": "Fast umsonst: ein Zehntel des Verbrauchs im Spiel."
+   },
+   "factor": 0.1
+  },
+  {
+   "id": "off-peak",
+   "name": {
+    "fr": "Heures creuses",
+    "en": "Off-Peak",
+    "es": "Horas valle",
+    "pt": "Fora de pico",
+    "de": "Nachttarif"
+   },
+   "info": {
+    "fr": "La moitié de la consommation du jeu. C'est le réglage de départ du mod.",
+    "en": "Half the game's power use. This is the mod's starting point.",
+    "es": "La mitad del consumo del juego. Es el punto de partida del mod.",
+    "pt": "Metade do consumo do jogo. É o ponto de partida do mod.",
+    "de": "Halber Verbrauch des Spiels. So startet die Mod."
+   },
+   "factor": 0.5
+  },
+  {
+   "id": "full-price",
+   "name": {
+    "fr": "Plein tarif",
+    "en": "Full Price",
+    "es": "Tarifa completa",
+    "pt": "Tarifa cheia",
+    "de": "Voller Tarif"
+   },
+   "info": {
+    "fr": "Les valeurs du jeu, sans rabais.",
+    "en": "The game's own values, no discount.",
+    "es": "Los valores del juego, sin descuento.",
+    "pt": "Os valores do jogo, sem desconto.",
+    "de": "Die Werte des Spiels, ohne Rabatt."
+   },
+   "factor": 1
+  },
+  {
+   "id": "peak-hours",
+   "name": {
+    "fr": "Heures de pointe",
+    "en": "Peak Hours",
+    "es": "Hora punta",
+    "pt": "Horário de pico",
+    "de": "Spitzenlast"
+   },
+   "info": {
+    "fr": "Le double du jeu. Prévois des batteries, et du courage.",
+    "en": "Twice the game's use. Bring batteries, and courage.",
+    "es": "El doble que en el juego. Trae baterías, y valor.",
+    "pt": "O dobro do jogo. Leve baterias, e coragem.",
+    "de": "Doppelt so viel wie im Spiel. Bring Batterien mit, und Mut."
+   },
+   "factor": 2
+  }
+ ]
+}

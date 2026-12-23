@@ -19,6 +19,7 @@ type ParamDoc struct {
 	Default   string
 	Min, Max  *float64 // bornes absolues : l'outil refuse au-delà
 	Low, High *float64 // bornes conseillées
+	Step      float64
 	Text      map[string]struct{ L, H, W string }
 }
 
@@ -79,4 +80,7 @@ func (a *App) document(m *Mod, p *Param) {
 		}
 	}
 	p.Low, p.High = e.Low, e.High
+	if e.Step > 0 {
+		p.Step = e.Step
+	}
 }

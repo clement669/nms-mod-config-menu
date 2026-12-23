@@ -40,10 +40,11 @@ body:
         - **What it does**: say what changes in the game when the value goes up or down. / Dis ce qui change en jeu quand la valeur monte ou baisse.
         - **Min / Max**: hard limits, the tool refuses anything beyond. / Bornes absolues, l'outil refuse d'aller au-delà.
         - **Recommended min / max**: players can go past them at their own risk. / Bornes conseillées, dépassables aux risques du joueur.
+        - **Step**: how much the + and − buttons change the value. / De combien les boutons + et − changent la valeur.
       value: |
-        | Setting | Name shown | What it does | Warning | Default | Min | Max | Recommended min | Recommended max |
-        |---|---|---|---|---|---|---|---|---|
-        | ExampleSetting | Example | Higher is faster, lower is slower. | | 1 | 0 | 10 | 0.5 | 3 |
+        | Setting | Name shown | What it does | Warning | Default | Min | Max | Recommended min | Recommended max | Step |
+        |---|---|---|---|---|---|---|---|---|---|
+        | ExampleSetting | Example | Higher is faster, lower is slower. | | 1 | 0 | 10 | 0.5 | 3 | 0.1 |
     validations: { required: true }
   - type: textarea
     id: translations

@@ -14,6 +14,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Explains the settings.** Point at one to read what it does, its original value and, when known, the value without mods. If the tool is only guessing from a setting's name, it says so.
 - **Has profiles.** Keep one set of settings for solo and another for multiplayer, each with its own colour, and switch in a second.
 - **Finds the troublemaker.** If the game crashes, the Help page narrows down which mod is behind it.
+- **Has presets and sliders** for mods that support them. A small one comes free: **No Man's Bill** sets how much power each part of your base uses.
 - **Turns mods on and off** with a switch, without deleting anything.
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
 - **Keeps your settings** when a mod is updated. If an update resets them, one click puts them back.
@@ -49,9 +50,20 @@ Are you a mod author, or do you know a mod well? Fill in a table with its settin
 
 The easiest way is the **Document this mod** button in the tool: it opens the form with the settings already listed. Each proposal is reviewed before it reaches other players.
 
+## Do you make mods?
+
+Most mods work without any effort on your part. To give yours the best page:
+
+- **Share `.EXML` files**, with only the values you change. `.pak` and `.MBIN` files can't be read.
+- **Keep the same folder name** between versions, so players keep their settings.
+- **In a script**, put the values to adjust at the top, each with a comment such as `-- original: 30`.
+- **Add an `nms-mod-config.json` file** if you want to go further: your own explanations and warnings, sliders, presets, and your name on the page.
+
+The **[guide for mod authors](docs/mod-authors.md)** has every field and an example to copy.
+
 ## Good to know
 
-- It adjusts mods, it doesn't download or install them. It works alongside Vortex and mods you installed by hand.
+- It adjusts mods, it doesn't download or install them, apart from the small one it offers. It works alongside Vortex and mods you installed by hand.
 - Some mods have nothing to adjust, such as a new model or colour. They are listed so you can turn them on or off.
 - Mods delivered as `.pak` or `.MBIN` files can't be read, so their settings don't appear.
 - With AMUMSS, all your active scripts are rebuilt each time, which can take a few minutes. Nothing goes into the game until you confirm.

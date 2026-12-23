@@ -59,7 +59,8 @@ function sidebar(){
     const box=el('div',{class:'fold'+(folded?' shut':''),id:'nocfg'},el('div',{},l.map(item)));box.inert=folded;
     const b=el('button',{'aria-expanded':String(!folded),'aria-controls':'nocfg',onclick:()=>{
       folded=!folded;b.setAttribute('aria-expanded',String(!folded));box.classList.toggle('shut',folded);box.inert=folded;api('fold',{enabled:folded})}},h,el('small',{},l.length.toLocaleString(LANG)));
-    return[el('h2',{class:'folds'},b),box]}));
+    return[el('h2',{class:'folds'},b),box]}),
+    ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>{q='';$('#q').value='';view='gift';lensP=null;render();jump('#main',0);turn()}},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]));
   jump('#list',top);pill();
   document.querySelectorAll('.foot button').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
 }
@@ -81,29 +82,50 @@ function control(p){
     i.checked=val(p).toLowerCase()==='true';return el('span',{class:'sw'},i,el('s'));
   }
   if(p.kind==='text')return el('input',{class:'txt',value:val(p),...lab,oninput:e=>set(p,e.target.value)});
-  const step=p.step||(p.kind==='int'?1:.1),box=el('span',{class:'num'});
-  const i=el('input',{inputmode:'decimal',value:out(p,num(val(p))).replace('.',dec()),...lab,oninput:()=>put(i.value,true),onkeydown:e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bump(e.key==='ArrowUp'?1:-1)}}});
-  const lo=p.neg?0:p.min,hi=p.neg?-p.min:p.max;
+  const box=el('span',{class:'num'});let sl;
+  const i=el('input',{inputmode:'decimal',value:out(p,num(val(p))).replace('.',dec()),...lab,oninput:()=>put(i.value,true),onkeydown:e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bump((e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1))}}});
+  const[lo,hi]=ends(p,'min','max');
   const put=(t,typing)=>{const v=t.trim().replace(',','.');
     const ok=(p.kind==='int'?/^-?\d+$/:/^-?\d+(\.\d+)?$/).test(v)&&(lo==null||+v>=lo)&&(hi==null||+v<=hi);
-    box.classList.toggle('bad',!ok);i.setAttribute('aria-invalid',String(!ok));if(!typing)i.value=v.replace('.',dec());set(p,ok?out(p,v):v,!ok)};
-  const bump=d=>{let v=(parseFloat(i.value.replace(',','.'))||0)+d*step;if(lo!=null)v=Math.max(lo,v);if(hi!=null)v=Math.min(hi,v);put(String(+v.toFixed(6)))};
-  box.append(hold(t('dec'),()=>bump(-1),'−'),i,hold(t('inc'),()=>bump(1),'+'));
-  return box;
+    box.classList.toggle('bad',!ok);i.setAttribute('aria-invalid',String(!ok));if(!typing)i.value=v.replace('.',dec());set(p,ok?out(p,v):v,!ok);if(sl)sl.sync()};
+  const bump=d=>{let v=(parseFloat(i.value.replace(',','.'))||0)+d*stepOf(p);if(lo!=null)v=Math.max(lo,v);if(hi!=null)v=Math.min(hi,v);put(String(+v.toFixed(6)))};
+  box.append(hold(t('dec'),k=>bump(-k),'−'),i,hold(t('inc'),k=>bump(k),'+'));
+  sl=slider(p,lab['aria-label'],v=>put(String(v)));return sl?el('span',{class:'dial'},sl,box):box;
+}
+// Les bornes d'un réglage, telles qu'affichées : une consommation est notée en négatif dans le jeu.
+const ends=(p,a,b)=>{const x=p[a],y=p[b];return p.neg?[y==null?null:-y||0,x==null?null:-x]:[x,y]};
+const owner=p=>S.mods.find(m=>m.params.some(x=>x.id===p.id))||{};
+// Sans indication, le pas suit la taille de la valeur : 0,01 pour 0,25 et 10 pour 250.
+function autoStep(p){
+  if(p.step)return p.step;
+  const v=Math.abs(parseFloat(p.orig))||0,s=v?10**(Math.floor(Math.log10(v))-1):.1;
+  return p.kind==='int'?Math.max(1,s):+s.toPrecision(1);
+}
+const stepOf=p=>{const s=owner(p).step||autoStep(p);return p.kind==='int'?Math.max(1,Math.round(s)):s};
+// Un curseur n'a de sens qu'entre deux bornes connues : conseillées de préférence, sinon absolues.
+function slider(p,label,put){
+  let[a,b]=ends(p,'low','high');const[lo,hi]=ends(p,'min','max');
+  if(a==null)a=lo;if(b==null)b=hi;if(a==null||b==null||b<=a)return null;
+  const pos=v=>Math.min(1,Math.max(0,(v-a)/(b-a))),now=()=>parseFloat(out(p,val(p)).replace(',','.'));
+  const r=el('input',{type:'range',min:a,max:b,step:'any',tabindex:-1,'aria-label':label,oninput:()=>{
+    const s=stepOf(p);let v=+r.value;v=v-a<s/2?a:b-v<s/2?b:Math.round(v/s)*s;put(+Math.min(b,Math.max(a,v)).toFixed(6));paint()}});
+  const paint=()=>{const v=now();if(isNaN(v))return;r.value=v;box.style.setProperty('--v',pos(v))};
+  const mark=p.game?parseFloat(out(p,p.game)):NaN,box=el('span',{class:'range'},r,mark>=a&&mark<=b?el('i',{style:'--at:'+pos(mark),title:t('no_mod')+' : '+fr(String(mark)),'aria-hidden':'true'}):null);
+  box.sync=paint;paint();return box;
 }
 // Garder le bouton enfoncé fait défiler la valeur, de plus en plus vite.
 function hold(label,f,txt){
-  let h=0,n=0;const stop=()=>{clearTimeout(h);h=0};
-  const again=()=>{f();n++;h=setTimeout(again,n<8?90:35)};
-  return el('button',{tabindex:-1,'aria-label':label,onpointerdown:e=>{if(e.button)return;e.target.setPointerCapture(e.pointerId);n=0;f();stop();h=setTimeout(again,380)},
-    onpointerup:stop,onpointercancel:stop,onlostpointercapture:stop,onclick:e=>{if(!e.detail)f()}},txt);
+  let h=0,n=0,k=1;const stop=()=>{clearTimeout(h);h=0};
+  const again=()=>{f(k);n++;h=setTimeout(again,n<8?90:35)};
+  return el('button',{tabindex:-1,'aria-label':label,onpointerdown:e=>{if(e.button)return;e.target.setPointerCapture(e.pointerId);n=0;k=e.shiftKey?10:1;f(k);stop();h=setTimeout(again,380)},
+    onpointerup:stop,onpointercancel:stop,onlostpointercapture:stop,onclick:e=>{if(!e.detail)f(1)}},txt);
 }
 const bad=new Set();
 function set(p,v,isBad){
   isBad?bad.add(p.id):bad.delete(p.id);
   if(!isBad&&same(p,v,p.value))edits.delete(p.id);else edits.set(p.id,v);
   document.querySelector(`[data-p="${p.id}"]`)?.classList.toggle('mod-ed',edits.has(p.id));
-  bar();sidebar();lens(p);
+  bar();sidebar();lens(p);paintPresets();
 }
 function bar(){
   for(const b of bad)if(!edits.has(b))bad.delete(b);
@@ -127,12 +149,12 @@ function lens(p){
   document.querySelectorAll('.row.cur').forEach(x=>x!==r&&x.classList.remove('cur'));r.classList.add('cur');lensP=p;
   const lim=!p.neg&&p.min!=null&&p.max!=null&&p.max<100000?[el('dt',{},t('range')),el('dd',{},t('range_v',{a:fr(String(p.min)),b:fr(String(p.max))}))]:[];
   const block=(k,x,o)=>{const b=el('div',{class:'box '+k},el('span',{class:'ico'}),el('div',{},o&&el('b',{},o),el('p',{},x)));b.firstChild.innerHTML=ICON[k];return b};
-  const note=p.comment&&p.comment.split(/\s+/).length>3?p.comment:'',v=parseFloat(out(p,val(p))),far=(p.low!=null&&v<p.low)||(p.high!=null&&v>p.high);
+  const note=p.comment&&p.comment.split(/\s+/).length>3?p.comment:'',v=parseFloat(out(p,val(p))),[lw,hg]=ends(p,'low','high'),far=(lw!=null&&v<lw)||(hg!=null&&v>hg);
   const said=note&&block('info',note,t('by_author'));if(said)said.querySelector('p').lang='en';
   L.replaceChildren(...[el('h4',{},p.label),p.auto&&said,block('info',p.help),(p.auto||p.guess)&&el('p',{class:'auto'},t(p.auto?'guess_auto':'guess_inf')),
     p.doc&&el('p',{class:'auto'},t('by_player')+' ',p.doc!==LANG&&el('button',{class:'link',onclick:()=>api('web',{id:p.id})},t('translate'))),
-    p.warn&&block('warn',p.warn),far&&block('warn',t('out_adv',{a:p.low==null?'−∞':fr(String(p.low)),b:p.high==null?'∞':fr(String(p.high))})),!p.auto&&said,
-    el('dl',{},el('dt',{},t('at_start')),el('dd',{},fr(out(p,p.orig))),p.game&&[el('dt',{},t(p.gameBy?'no_mod_by':'no_mod')),el('dd',{},fr(p.game))],p.lost&&[el('dt',{},t('your_value')),el('dd',{},fr(out(p,p.lost)))],lim,el('dt',{},t('tech_name')),el('dd',{},tech(p.name)),p.comment&&!note&&!p.game&&[el('dt',{},t('author_note')),el('dd',{lang:'en'},p.comment)],p.low!=null&&p.high!=null&&[el('dt',{},t('advised')),el('dd',{},t('range_v',{a:fr(String(p.low)),b:fr(String(p.high))}))]),
+    p.warn&&block('warn',p.warn),far&&block('warn',t('out_adv',{a:lw==null?'−∞':fr(String(lw)),b:hg==null?'∞':fr(String(hg))})),!p.auto&&said,
+    el('dl',{},el('dt',{},t('at_start')),el('dd',{},fr(out(p,p.orig))),p.game&&[el('dt',{},t(p.gameBy?'no_mod_by':'no_mod')),el('dd',{},fr(out(p,p.game)))],p.lost&&[el('dt',{},t('your_value')),el('dd',{},fr(out(p,p.lost)))],lim,el('dt',{},t('tech_name')),el('dd',{},tech(p.name)),p.comment&&!note&&!p.game&&[el('dt',{},t('author_note')),el('dd',{lang:'en'},p.comment)],lw!=null&&hg!=null&&[el('dt',{},t('advised')),el('dd',{},t('range_v',{a:fr(String(lw)),b:fr(String(hg))}))]),
     !same(p,val(p),p.orig)&&el('button',{class:'link',onclick:()=>{edits.set(p.id,p.orig);if(same(p,p.orig,p.value))edits.delete(p.id);bad.delete(p.id);r.replaceWith(row(p,r.dataset.m));render(true);lens(p)}},t('reset')),
     !edits.has(p.id)&&!p.lost&&el('div',{class:'keep'},p.kept&&el('span',{},t('keep_yes')),el('button',{class:'link',onclick:async()=>{if(await api('keep',{id:p.id,enabled:!p.kept}))render(true)}},t(p.kept?'keep_off':'keep_on')))].filter(Boolean));
   L.hidden=false;
@@ -166,12 +188,15 @@ function modPage(m){
   const can=m.listed&&!m.empty,sw=el('input',{type:'checkbox',role:'switch','aria-label':t('enable_x',{m:m.name}),disabled:!can||running,onchange:async()=>{const on=sw.checked,r=await api('toggle',{id:m.id,enabled:on});if(r){r.on=on;render();toast(t(r.on?'toggled_on':'toggled_off',{m:m.name}))}}});
   sw.checked=m.enabled&&!m.empty;
   const P=m.params.filter(p=>adv||!p.advanced||edits.has(p.id)),ex=P.filter(p=>p.source==='exml'),lu=P.filter(p=>p.source==='lua'),hid=m.params.filter(p=>p.advanced).length;
-  const out=[el('div',{class:'head'},el('div',{},el('h1',{},m.name),el('p',{class:'lead'},m.desc||t('no_desc'))),
-      el('div',{class:'state'},!m.tool&&el('button',{class:'plain nx',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')),el('span',{},t(m.empty?'s_empty':m.enabled?'s_on':'s_off')),el('span',{class:'sw'},sw,el('s')))),
-    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null)];
+  const out=[el('div',{class:'head'},el('div',{},el('h1',{},m.name),el('p',{class:'lead'},m.desc||t('no_desc')),m.author&&el('p',{class:'who'},t('by',{a:m.author}))),
+      el('div',{class:'state'},!m.tool&&!(m.gift&&!m.nexus)&&el('button',{class:'plain nx',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')),el('span',{},t(m.empty?'s_empty':m.enabled?'s_on':'s_off')),el('span',{class:'sw'},sw,el('s')))),
+    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,m.gift&&el('button',{class:'link',disabled:running,onclick:()=>gift('del')},t('gift_del')))];
   if(m.empty)out.push(note(t(m.vortex?'empty_vortex':'empty_dir')));
   else if(!m.listed)out.push(note(t('unseen')));
   if(m.conflicts)out.push(note(t('conflict')+' '+m.conflicts.join(' ; ')));
+  if(m.bad)out.push(note(t('bad_file',{e:m.bad})));
+  if(m.presets)out.push(presets(m));
+  if(m.params.filter(p=>(adv||!p.advanced)&&(p.kind==='int'||p.kind==='float')).length>1)out.push(steps(m));
   if(ex.length&&lu.length||lu.length){
     if(ex.length)out.push(el('h2',{class:'src'},t('next_launch')),sheet(ex,m.id));
     out.push(el('h2',{class:'src'},t('rebuild_h'),el('button',{class:'link',onclick:build,style:'font:400 15px Text'},t('run_amumss'))),el('p',{},t('rebuild_p')));
@@ -181,6 +206,41 @@ function modPage(m){
   if(P.length&&m.content)out.push(el('p',{class:'lead beside'},t('content_note',{n:m.content.toLocaleString(LANG)})));
   if(hid){const c=el('input',{type:'checkbox',role:'switch','aria-label':t('show_adv',{n:hid}),onchange:()=>{adv=c.checked;render(true)}});c.checked=adv;out.push(el('div',{class:'adv'},el('span',{class:'sw'},c,el('s')),el('span',{},t('show_adv',{n:hid}))))}
   return out;
+}
+// Les préréglages livrés par l'auteur : ils remplissent la page, rien n'est écrit avant « Enregistrer ».
+const fits=(m,c)=>Object.entries(c.values).every(([id,v])=>{const p=m.params.find(x=>x.id===id);return p&&same(p,val(p),v)});
+function presets(m){
+  return el('section',{class:'presets','aria-labelledby':'psh'},el('h2',{id:'psh'},t('presets')),
+    el('div',{class:'seg'},m.presets.map(c=>el('button',{'data-ps':c.id,onclick:()=>{
+      for(const[id,v]of Object.entries(c.values)){const p=m.params.find(x=>x.id===id);bad.delete(id);if(same(p,v,p.value))edits.delete(id);else edits.set(id,v)}
+      lensP=null;render(true);document.querySelector(`[data-ps="${c.id}"]`)?.focus({preventScroll:true})}},c.name)),el('span',{class:'own'},t('ps_custom'))),
+    el('p',{role:'status',id:'psi'}));
+}
+function paintPresets(){
+  const m=S.mods.find(m=>m.id===cur),b=document.querySelectorAll('[data-ps]');if(!m||!b.length)return;
+  const on=m.presets.find(c=>fits(m,c));
+  b.forEach(x=>x.setAttribute('aria-pressed',String(!!on&&x.dataset.ps===on.id)));
+  $('.own').classList.toggle('on',!on);const i=$('#psi'),x=on?on.info:t('ps_own');if(i.textContent!==x)i.textContent=x;
+}
+function steps(m){
+  const n=m.params.filter(p=>(adv||!p.advanced)&&(p.kind==='int'||p.kind==='float')),l=[0,...(n.some(p=>p.kind==='float')?[.01,.1]:[]),1,2,5,10,100];
+  return el('div',{class:'steps',role:'group','aria-label':t('step_h')},el('span',{},t('step_h')),
+    el('div',{class:'seg small'},l.map(x=>el('button',{'aria-pressed':String((m.step||0)===x),onclick:async e=>{
+      const s=e.currentTarget.parentNode;if(!await api('step',{id:m.id,step:x}))return;s.childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',String(l[i]===x)))}},x?fr(String(x)):t('step_auto')))),
+    el('small',{},t('step_tip')));
+}
+// Le mod offert avec l'outil.
+async function gift(what){
+  if(edits.size)return toast(t('upd_pending'),{err:true});
+  const g=S.gift;if(!await api('gift',{name:what}))return;
+  if(what==='add'){view='mod';const m=S.mods.find(m=>m.gift);if(m)cur=m.id;toast(t('gift_done',{m:g.name}))}else{first();if(what==='del')toast(t('gift_gone',{m:g.name}))}
+  lensP=null;render();jump('#main',0);turn();
+}
+function giftPage(){
+  const g=S.gift;
+  return[el('h1',{},g.name),el('p',{class:'lead'},g.desc),el('p',{class:'say'},t('gift_p')),
+    el('h2',{class:'t'},t('presets')),el('dl',{class:'offer'},g.presets.flatMap(x=>{const[a,b]=x.split('|');return[el('dt',{},a),el('dd',{},b)]})),
+    el('div',{class:'acts'},el('button',{class:'primary',disabled:running,onclick:()=>gift('add')},t('gift_add')),!g.hidden&&el('button',{class:'plain',onclick:()=>gift('hide')},t('gift_no')))];
 }
 // Une seule zone de lecture par page : la seconde liste la partage.
 function stack(ps,id){const s=sheet(ps,id+'l');s.querySelector('#lens').remove();s.querySelector('#wire').remove();return[s]}
@@ -360,7 +420,7 @@ function pathsPage(){
     el('label',{class:'field'},el('b',{},'No Man\u2019s Sky'),el('span',{},t('game_hint')),g),
     el('label',{class:'field'},el('b',{},'AMUMSS'),el('span',{},t('amumss_hint')),a),
     el('div',{style:'margin-top:22px'},el('button',{class:'primary',onclick:async()=>{if(await api('paths',{game:g.value,amumss:a.value})){toast(t('paths_saved'));first();render()}}},t('paths_save'))),
-    el('h2',{class:'t'},t('updates_h')),el('p',{class:'lead'},(ver?t('upd_using',{v:ver.current})+' ':'')+t('upd_info')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>checkUpdate(true)},t('upd_check')))];
+    !S.gift.installed&&S.found&&[el('h2',{class:'t'},t('gift_h')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>{view='gift';render();turn()}},S.gift.name))],el('h2',{class:'t'},t('updates_h')),el('p',{class:'lead'},(ver?t('upd_using',{v:ver.current})+' ':'')+t('upd_info')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>checkUpdate(true)},t('upd_check')))];
 }
 const turn=()=>{if(!calm)$('#view').animate([{opacity:.35},{opacity:1}],{duration:160,easing:'ease-out'})};
 const page=(...c)=>$('#view').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat(9).filter(Boolean)));
@@ -368,9 +428,9 @@ function render(keep){
   if(!S)return;const top=$('#main').scrollTop;paintProfile();sidebar();bar();
   if(!S.found&&view==='mod')view='paths';else if(S.diag.phase&&view==='mod'&&!render.d){render.d=1;view='help'}
   const all=S.allOff&&view==='mod'?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
-  if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
+  if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,gameNote(),lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
-  if(keep)jump('#main',top);
+  paintPresets();if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`);
   if(f&&f.offsetParent){const p=param(f.dataset.p);if(p)lens(p)}
 }

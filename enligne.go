@@ -152,7 +152,7 @@ func (a *App) report() string {
 // suggest ouvre le formulaire du dépôt, avec le tableau des réglages du mod déjà rempli.
 func (a *App) suggest(m *Mod) string {
 	var b strings.Builder
-	b.WriteString("| Setting | Name shown | What it does | Warning | Default | Min | Max | Recommended min | Recommended max |\n|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| Setting | Name shown | What it does | Warning | Default | Min | Max | Recommended min | Recommended max | Step |\n|---|---|---|---|---|---|---|---|---|---|\n")
 	seen := map[string]bool{}
 	for _, p := range m.Params {
 		if seen[p.Name] || p.Advanced || b.Len() > 4500 {
@@ -163,7 +163,7 @@ func (a *App) suggest(m *Mod) string {
 		if !p.Auto { // une explication existe déjà : elle sert de point de départ
 			label, help, warn = p.Label, p.Help, p.Warn
 		}
-		b.WriteString("| " + strings.Join([]string{p.Name, cell(label), cell(help), cell(warn), cell(p.Orig), "", "", "", ""}, " | ") + " |\n")
+		b.WriteString("| " + strings.Join([]string{p.Name, cell(label), cell(help), cell(warn), cell(p.Orig), "", "", "", "", ""}, " | ") + " |\n")
 	}
 	n := ""
 	if m.Nexus > 0 {

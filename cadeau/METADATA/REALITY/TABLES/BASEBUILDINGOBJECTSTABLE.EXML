@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Data template="cGcBaseBuildingTable">
+  <Property name="Objects">
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CARBONPLANTER">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="8" />
+              <Property name="NetworkMask" value="1052" />
+              <Property name="ConnectionDistance" value="4.500000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-3" />
+            <Property name="DependentEffect" value="EnablesRate" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="PLANTERMEGA">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="PLANTER">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="TELEPORTER_F">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="TELEPORTER">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="U_MINIPORTAL">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="8" />
+              <Property name="NetworkMask" value="1052" />
+              <Property name="ConnectionDistance" value="0.100000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-3" />
+            <Property name="DependentEffect" value="None" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="U_MINIPORTAL_CV">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="8" />
+              <Property name="NetworkMask" value="1052" />
+              <Property name="ConnectionDistance" value="0.100000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-3" />
+            <Property name="DependentEffect" value="None" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="DRESSING_TABLE">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-25" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CREATURE_FARM">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CREATURE_FEED">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="BASE_AQUARIUM">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CUBEROOM">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CUBEROOMCURVED">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CURVEDCUBEROOF">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="MAINROOM">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-5" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="MAINROOMCUBE">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-5" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="BIOROOM">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-25" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="MAINROOM_WATER">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-5" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="MAINROOMCUBE_W">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-15" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="BYTEBEAT">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="8" />
+              <Property name="NetworkMask" value="1052" />
+              <Property name="ConnectionDistance" value="0.100000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-2" />
+            <Property name="DependentEffect" value="EnablesConnection" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="SET_BYTEBEAT">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="8" />
+              <Property name="NetworkMask" value="1052" />
+              <Property name="ConnectionDistance" value="0.100000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-2" />
+            <Property name="DependentEffect" value="EnablesConnection" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="U_EXTRACTOR_S">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="1" />
+              <Property name="NetworkMask" value="4" />
+              <Property name="ConnectionDistance" value="0.100000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-25" />
+            <Property name="DependentEffect" value="EnablesRate" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="U_GASEXTRACTOR">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="1" />
+              <Property name="NetworkMask" value="4" />
+              <Property name="ConnectionDistance" value="0.100000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-25" />
+            <Property name="DependentEffect" value="EnablesRate" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="HEALTHSTATION">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-5" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="SHIELDSTATION">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-5" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER0">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER1">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER2">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER3">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER4">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER5">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER6">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER7">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER8">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="CONTAINER9">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-3" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="BUILDDOOR_WATER">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-1" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="FRE_ROOM_EXTR">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="DependentConnections">
+          <Property name="DependentConnections" value="GcBaseLinkGridConnectionDependency" _index="0" _overwrite="true">
+            <Property name="Connection" value="GcBaseLinkGridConnectionData">
+              <Property name="Network" value="GcLinkNetworkTypes">
+                <Property name="LinkNetworkType" value="Power" />
+              </Property>
+              <Property name="NetworkSubGroup" value="4" />
+              <Property name="NetworkMask" value="1464" />
+              <Property name="ConnectionDistance" value="5.000000" />
+              <Property name="UseMinDistance" value="false" />
+            </Property>
+            <Property name="DependentRate" value="-25" />
+            <Property name="DependentEffect" value="EnablesRate" />
+            <Property name="DisableWhenOffline" value="false" />
+            <Property name="TransfersConnections" value="true" />
+          </Property>
+        </Property>
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="B_WALL_PLAN0">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+    <Property name="Objects" value="GcBaseBuildingEntry" _id="B_WALL_CANT0">
+      <Property name="LinkGridData" value="GcBaseLinkGridData">
+        <Property name="Rate" value="-10" />
+      </Property>
+    </Property>
+  </Property>
+</Data>
