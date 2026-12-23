@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Force $m, "$g\Binaries\SETTINGS", "$env:LOCALAPPDA
 @{ Game = $g; Lang = 'fr' } | ConvertTo-Json | Set-Content -Encoding ascii "$env:LOCALAPPDATA\NMSModConfig\config.json"
 $p = Start-Process -PassThru $args[0]
 $h = [IntPtr]::Zero
-foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', $null); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
+foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', 'NMS Mod Config Menu'); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
 if ($h -eq 0) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle; throw 'pas de fenêtre' }
 Start-Sleep 4
 function Rect { $r = New-Object W+R; [void][W]::GetWindowRect($h, [ref]$r); $r }
