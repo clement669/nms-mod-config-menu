@@ -5,18 +5,16 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
 )
 
-const version = "1.2.0"
+const version = "1.3.0"
 const repo = "clement669/nms-mod-config-menu"
 const maxExe = 60 << 20
 
@@ -56,7 +54,7 @@ func get(url string, timeout time.Duration) (*http.Response, error) {
 	q.Header.Set("Accept", "application/vnd.github+json, application/octet-stream")
 	r, err := (&http.Client{Timeout: timeout}).Do(q)
 	if err != nil {
-		return nil, errors.New("GitHub ne répond pas. Vérifie ta connexion, puis réessaie.")
+		return nil, errors.New(T("u_down"))
 	}
 	return r, nil
 }
@@ -71,7 +69,7 @@ func latest() (*Release, error) {
 		return &Release{Version: version}, nil // rien de publié
 	}
 	if r.StatusCode != 200 {
-		return nil, fmt.Errorf("GitHub a refusé la demande (code %d). Réessaie plus tard.", r.StatusCode)
+		return nil, errors.New(T("u_code", "c", strconv.Itoa(r.StatusCode)))
 	}
 	var j struct {
 		TagName string `json:"tag_name"`
@@ -83,7 +81,7 @@ func latest() (*Release, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 2<<20)).Decode(&j); err != nil || !verRe.MatchString(j.TagName) {
-		return nil, errors.New("La réponse de GitHub est illisible. Réessaie plus tard.")
+		return nil, errors.New(T("u_down"))
 	}
 	rel := &Release{Version: strings.TrimPrefix(j.TagName, "v"), Notes: j.Body}
 	for _, a := range j.Assets {
@@ -103,7 +101,7 @@ func (rel *Release) install() (string, error) {
 	}
 	want, ok := strings.CutPrefix(rel.digest, "sha256:")
 	if !ok || len(want) != 64 {
-		return "", errors.New("GitHub ne donne pas l'empreinte de cette version. Télécharge-la à la main.")
+		return "", errors.New(T("u_nohash"))
 	}
 	r, err := get(rel.url, 5*time.Minute)
 	if err != nil {
@@ -111,29 +109,29 @@ func (rel *Release) install() (string, error) {
 	}
 	defer r.Body.Close()
 	if r.StatusCode != 200 {
-		return "", fmt.Errorf("Téléchargement refusé (code %d). Réessaie plus tard.", r.StatusCode)
+		return "", errors.New(T("u_code", "c", strconv.Itoa(r.StatusCode)))
 	}
 	b, err := io.ReadAll(io.LimitReader(r.Body, maxExe+1))
 	if err != nil {
-		return "", errors.New("Le téléchargement s'est interrompu. Réessaie.")
+		return "", errors.New(T("u_cut"))
 	}
 	h := sha256.Sum256(b)
 	if int64(len(b)) != rel.size || !strings.EqualFold(hex.EncodeToString(h[:]), want) || !validExe(b) {
-		return "", errors.New("Le fichier téléchargé est abîmé. Rien n'a été changé, réessaie.")
+		return "", errors.New(T("u_bad"))
 	}
 	tmp, old := exe+".nouveau", exe+".ancien"
 	if err := os.WriteFile(tmp, b, 0o755); err != nil {
-		return "", fmt.Errorf("Impossible d'écrire dans %s. Déplace l'outil dans un dossier à toi, comme Documents.", filepath.Dir(exe))
+		return "", errors.New(T("u_dir"))
 	}
 	os.Remove(old)
 	if err := os.Rename(exe, old); err != nil {
 		os.Remove(tmp)
-		return "", errors.New("Windows refuse de remplacer l'outil. Déplace-le dans un dossier à toi, comme Documents.")
+		return "", errors.New(T("u_dir"))
 	}
 	if err := os.Rename(tmp, exe); err != nil {
 		os.Rename(old, exe)
 		os.Remove(tmp)
-		return "", errors.New("Le remplacement a échoué. L'ancienne version est toujours en place.")
+		return "", errors.New(T("u_dir"))
 	}
 	return exe, nil
 }

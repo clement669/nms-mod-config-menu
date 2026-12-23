@@ -27,6 +27,6 @@ jobs:
           v='${{ steps.v.outputs.v }}'
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o brut.exe .
           npm ci --prefix build
-          node build/ressources.mjs brut.exe Reglages-Mods-NMS.exe "$v"
+          node build/ressources.mjs brut.exe NMS-Mod-Config-Menu.exe "$v"
           awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
-          gh release create "v$v" Reglages-Mods-NMS.exe --title "Version $v" --notes-file notes.txt
+          gh release create "v$v" NMS-Mod-Config-Menu.exe --title "Version $v" --notes-file notes.txt

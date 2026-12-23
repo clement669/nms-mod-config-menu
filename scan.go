@@ -1,7 +1,6 @@
 package main
 
 import (
-	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -11,17 +10,6 @@ import (
 	"sort"
 	"strings"
 )
-
-//go:embed explications.json
-var dictJSON []byte
-
-type dict struct {
-	Mods    map[string]struct{ N, D string }
-	Params  map[string]dictParam
-	Objects map[string]string
-	Lights  map[string]string
-	Words   map[string]string
-}
 
 type Mod struct {
 	ID       string   `json:"id"`
@@ -52,6 +40,7 @@ type State struct {
 	Running   bool   `json:"running"`
 	Mods      []*Mod `json:"mods"`
 	HasScript bool   `json:"hasScript"`
+	Steam     bool   `json:"steam"`
 
 	params map[string]*Param
 }
@@ -64,7 +53,7 @@ func (a *App) settingsFile() string {
 var entryRe = regexp.MustCompile(`(?s)<Property name="Data" value="GcModSettingsInfo".*?<Property name="Name" value="([^"]*)".*?<Property name="ModPriority" value="(\d+)".*?<Property name="Enabled" value="(\w+)"`)
 
 func (a *App) scan() *State {
-	s := &State{Game: a.cfg.Game, Amumss: a.cfg.Amumss, Mods: []*Mod{}, params: map[string]*Param{}, Running: gameRunning()}
+	s := &State{Steam: strings.Contains(strings.ToLower(filepath.ToSlash(a.cfg.Game)), "/steamapps/"), Game: a.cfg.Game, Amumss: a.cfg.Amumss, Mods: []*Mod{}, params: map[string]*Param{}, Running: gameRunning()}
 	ents, err := os.ReadDir(a.modsDir())
 	if a.cfg.Game == "" || err != nil {
 		return s
@@ -157,9 +146,9 @@ func (a *App) scripts() map[string]string {
 func (a *App) readMod(m *Mod, scripts map[string]string) {
 	low := strings.ToLower(m.Folder)
 	m.Name = strings.Trim(m.Folder, "!~_ ")
-	for k, v := range a.d.Mods {
+	for k, v := range a.d.Names {
 		if strings.Contains(low, k) {
-			m.Name, m.Desc = v.N, v.D
+			m.Name, m.Desc = v, a.d.Descs[k]
 		}
 	}
 	var exml []*Param

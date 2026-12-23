@@ -19,8 +19,14 @@ func dataDir() string { return filepath.Join(os.Getenv("LOCALAPPDATA"), "NMSModC
 
 func fatal(s string) {
 	t, _ := syscall.UTF16PtrFromString(s)
-	c, _ := syscall.UTF16PtrFromString("Réglages des mods")
+	c, _ := syscall.UTF16PtrFromString("NMS Mod Config Menu")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x10)
+}
+
+// systemLang donne la langue d'affichage de Windows.
+func systemLang() string {
+	id, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetUserDefaultUILanguage").Call()
+	return map[uintptr]string{0x07: "de", 0x09: "en", 0x0a: "es", 0x0c: "fr", 0x16: "pt"}[id&0x3ff]
 }
 
 func gameRunning() bool {

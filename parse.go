@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -41,11 +42,12 @@ type Param struct {
 	twins                []*Param
 }
 
+// dictParam réunit le texte traduit et les limites d'un réglage connu.
 type dictParam struct {
 	L, H, G, U string
 	Min, Max   *float64
 	S          float64
-	A          bool
+	A          bool // réglage technique
 	I          bool // déduit, sans documentation
 }
 
@@ -398,16 +400,16 @@ func (d *dict) guess(p *Param) string {
 		}
 	}
 	if len(sujet) == 0 || inconnus > len(sujet) {
-		return "Son nom ne suffit pas pour dire à quoi il sert. Cherche-le sur la page du mod avant d'y toucher."
+		return T("guess_none")
 	}
 	s := strings.Join(sujet, ", ")
 	switch {
 	case p.Kind == "bool" && sens < 0:
-		return "Activé, il coupe ou retire quelque chose. Mots reconnus dans son nom : " + s + "."
+		return T("guess_off", "w", s)
 	case p.Kind == "bool":
-		return "Interrupteur. Activé, l'effet s'applique. Mots reconnus dans son nom : " + s + "."
+		return T("guess_on", "w", s)
 	}
-	return "Valeur chiffrée. Mots reconnus dans son nom : " + s + ". Change-la un peu, puis compare en jeu."
+	return T("guess_num", "w", s)
 }
 
 // describe ajoute le libellé et l'explication en français.
@@ -423,8 +425,8 @@ func (d *dict) describe(p *Param) {
 	}
 	if p.Source == "exml" && (p.Kind == "int") && p.Value != "" && (p.Name == "Rate" || p.Name == "DependentRate") {
 		if v, _ := strconv.Atoi(p.Value); v < 0 {
-			p.Label, p.Neg = "Consommation", true
-			p.Help = "Courant demandé par l'objet. Plus le nombre est grand, plus il consomme. Évite 0 : l'objet pourrait ne plus réagir aux interrupteurs."
+			p.Label, p.Neg = T("use_l"), true
+			p.Help = T("use_h")
 			z := 0.0
 			p.Max = &z
 		}
@@ -436,9 +438,9 @@ func (d *dict) describe(p *Param) {
 	}
 	if p.Group == "" {
 		if strings.HasSuffix(p.base, ".GLOBAL") {
-			p.Group = "Options générales"
+			p.Group = T("g_general")
 		} else if p.base == "" {
-			p.Group = "Réglages du script"
+			p.Group = T("g_script")
 		} else {
 			p.Group = strings.TrimSuffix(strings.TrimSuffix(p.base, ".SCENE"), ".ENTITY")
 			if t := d.Lights[p.Group]; t != "" {
@@ -455,7 +457,7 @@ func checkValue(p *Param, v string) (string, error) {
 	case "bool":
 		l := strings.ToLower(v)
 		if l != "true" && l != "false" {
-			return "", fmt.Errorf("%s attend activé ou désactivé", p.Label)
+			return "", errors.New(T("e_bool", "l", p.Label))
 		}
 		if p.Value != strings.ToLower(p.Value) {
 			l = strings.ToUpper(l[:1]) + l[1:]
@@ -467,15 +469,15 @@ func checkValue(p *Param, v string) (string, error) {
 	case "int", "float":
 		v = strings.Replace(v, ",", ".", 1)
 		if !numRe.MatchString(v) {
-			return "", fmt.Errorf("%s attend un nombre", p.Label)
+			return "", errors.New(T("e_num", "l", p.Label))
 		}
 		f, _ := strconv.ParseFloat(v, 64)
 		if p.Min != nil && f < *p.Min || p.Max != nil && f > *p.Max {
-			return "", fmt.Errorf("%s : la valeur %s est hors limites", p.Label, v)
+			return "", errors.New(T("e_range", "l", p.Label, "v", v))
 		}
 		if p.Kind == "int" {
 			if f != float64(int64(f)) {
-				return "", fmt.Errorf("%s attend un nombre entier", p.Label)
+				return "", errors.New(T("e_int", "l", p.Label))
 			}
 			return strconv.FormatInt(int64(f), 10), nil
 		}
@@ -486,7 +488,7 @@ func checkValue(p *Param, v string) (string, error) {
 		return strconv.FormatFloat(f, 'f', dec, 64), nil
 	}
 	if len(v) > 200 || strings.ContainsAny(v, "\"<>&\\\r\n") {
-		return "", fmt.Errorf("%s contient un caractère interdit", p.Label)
+		return "", errors.New(T("e_char", "l", p.Label))
 	}
 	return v, nil
 }

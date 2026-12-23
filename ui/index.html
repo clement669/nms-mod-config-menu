@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Réglages des mods</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/app.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NMS Mod Config Menu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/app.css"></head>
 <body>
 <nav id="side" aria-label="Mods">
-  <label class="search"><span class="sr">Chercher un mod ou un réglage</span><input id="q" type="search" placeholder="Chercher un réglage" autocomplete="off" spellcheck="false"></label>
+  <label class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
   <div id="list"></div>
-  <div class="foot"><button id="upd" data-view="update" hidden></button><button data-view="history">Copies de sécurité</button><button data-view="paths">Outil</button></div>
+  <div class="foot"><button id="upd" data-view="update" hidden></button><button data-view="history"></button><button data-view="paths"></button></div>
 </nav>
 <main id="main" tabindex="-1"></main>
-<div id="bar" hidden><span id="count"></span><button id="undo" class="plain">Annuler</button><button id="save" class="primary">Enregistrer</button></div>
+<div id="bar" hidden><span id="count"></span><button id="undo" class="plain"></button><button id="save" class="primary"></button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js"></script>
 </body></html>

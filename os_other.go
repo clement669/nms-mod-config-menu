@@ -13,6 +13,7 @@ var dlBase = os.Getenv("NMSC_API")
 func validExe(b []byte) bool { return len(b) > 1<<20 }
 
 func dataDir() string              { return os.Getenv("NMSC_DATA") }
+func systemLang() string           { return os.Getenv("NMSC_LANG") }
 func fatal(s string)               { fmt.Println(s) }
 func gameRunning() bool            { _, e := os.Stat(os.Getenv("NMSC_RUNFILE")); return e == nil }
 func findGame() string             { return os.Getenv("NMSC_GAME") }

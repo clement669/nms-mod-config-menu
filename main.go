@@ -22,8 +22,9 @@ var ui embed.FS
 
 func main() {
 	a := &App{data: dataDir()}
+	a.setLang("") // langue de Windows, avant de lire les réglages de l'outil
 	if err := os.MkdirAll(a.data, 0o755); err != nil {
-		fatal("Impossible de créer le dossier de l'outil : " + err.Error())
+		fatal(T("f_start", "e", err.Error()))
 		return
 	}
 	a.load()
@@ -46,7 +47,7 @@ func main() {
 		ln, err = net.Listen("tcp", addr)
 	}
 	if err != nil {
-		fatal("Impossible de démarrer l'outil : " + err.Error())
+		fatal(T("f_start", "e", err.Error()))
 		return
 	}
 	tb := make([]byte, 24)
@@ -122,7 +123,7 @@ func main() {
 			}
 			var q req
 			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q); err != nil {
-				http.Error(w, "requête illisible", 400)
+				http.Error(w, "bad request", 400)
 				return
 			}
 			if name != "version" && name != "update" {
@@ -155,22 +156,32 @@ func main() {
 	api("state", func(q req) (any, error) { return ok(nil, nil) })
 	api("save", func(q req) (any, error) {
 		if a.cur == nil {
-			return nil, errChanged
+			return nil, errChanged()
 		}
 		b, err := a.save(q.Changes)
 		return ok(err, map[string]any{"build": b})
 	})
 	api("toggle", func(q req) (any, error) { return ok(a.toggle(q.ID, q.Enabled), nil) })
 	api("allon", func(q req) (any, error) { return ok(a.allOn(), nil) })
+	api("lang", func(q req) (any, error) {
+		if q.ID != "" {
+			a.cfg.Lang = q.ID
+			a.setLang(q.ID)
+			if err := a.saveCfg(); err != nil {
+				return nil, explain(err, "config.json")
+			}
+		}
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI})
+	})
 	api("backups", func(q req) (any, error) { return a.backups(), nil })
 	api("restore", func(q req) (any, error) { return ok(a.restore(q.ID), nil) })
 	api("paths", func(q req) (any, error) {
 		g, m := strings.Trim(strings.TrimSpace(q.Game), `"`), strings.Trim(strings.TrimSpace(q.Amumss), `"`)
 		if !isGame(g) {
-			return nil, errors.New("Ce dossier ne contient pas No Man's Sky. Choisis celui qui contient GAMEDATA et Binaries.")
+			return nil, errors.New(T("e_badgame"))
 		}
 		if m != "" && !isAmumss(m) {
-			return nil, errors.New("Ce dossier ne contient pas AMUMSS. Choisis celui qui contient BUILDMOD.bat, ou laisse vide.")
+			return nil, errors.New(T("e_badamumss"))
 		}
 		a.cfg.Game, a.cfg.Amumss = filepath.Clean(g), m
 		return ok(a.saveCfg(), nil)
@@ -193,13 +204,13 @@ func main() {
 			}
 		}
 		if d == "" {
-			return nil, errors.New("Dossier introuvable.")
+			return nil, errors.New(T("e_nofolder"))
 		}
 		return map[string]any{}, openFolder(d)
 	})
 	api("build", func(q req) (any, error) {
 		if !isAmumss(a.cfg.Amumss) {
-			return nil, errors.New("AMUMSS est introuvable. Indique son dossier dans la page Outil.")
+			return nil, errors.New(T("e_noamumss"))
 		}
 		return map[string]any{}, runBuild(a.cfg.Amumss)
 	})
@@ -215,7 +226,7 @@ func main() {
 	})
 	api("update", func(q req) (any, error) {
 		if rel == nil || !rel.Newer {
-			return nil, errors.New("Aucune version plus récente à installer.")
+			return nil, errors.New(T("u_none"))
 		}
 		exe, err := rel.install()
 		if err != nil {
@@ -242,7 +253,7 @@ func main() {
 		lastSeen = time.Now().Add(45 * time.Second)
 	} else if os.Getenv("NMSC_NOOPEN") == "" {
 		if err := openWindow(url, filepath.Join(a.data, "fenetre")); err != nil {
-			fatal("Impossible d'ouvrir la fenêtre : " + err.Error())
+			fatal(T("f_start", "e", err.Error()))
 			return
 		}
 	} else {
@@ -258,7 +269,7 @@ func main() {
 			c := exec.Command(exe)
 			c.Env = append(os.Environ(), "NMSC_RESUME=1", "NMSC_PORT="+host[strings.LastIndex(host, ":")+1:], "NMSC_TOKEN="+tok)
 			if err := c.Start(); err != nil {
-				fatal("La mise à jour est installée. Relance l'outil pour l'utiliser.")
+				fatal(T("upd_done_p"))
 			}
 			return
 		case <-time.After(time.Second):

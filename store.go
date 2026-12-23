@@ -15,9 +15,10 @@ import (
 
 type App struct {
 	data string
-	cfg  struct{ Game, Amumss string }
+	cfg  struct{ Game, Amumss, Lang string }
 	st   struct{ Orig map[string]string }
 	d    dict
+	lang string
 
 	dirty bool
 	cur   *State
@@ -32,13 +33,13 @@ type Backup struct {
 }
 
 func (a *App) load() {
-	json.Unmarshal(dictJSON, &a.d)
 	if b, err := os.ReadFile(filepath.Join(a.data, "config.json")); err == nil {
 		json.Unmarshal(b, &a.cfg)
 	}
 	if b, err := os.ReadFile(filepath.Join(a.data, "origine.json")); err == nil {
 		json.Unmarshal(b, &a.st.Orig)
 	}
+	a.setLang(a.cfg.Lang)
 	if a.st.Orig == nil {
 		a.st.Orig = map[string]string{}
 	}
@@ -57,14 +58,14 @@ func (a *App) saveState() {
 	}
 }
 
-var errRunning = errors.New("No Man's Sky est ouvert. Ferme-le, puis réessaie.")
-var errChanged = errors.New("Un fichier a changé depuis l'ouverture. La liste a été relue : vérifie tes réglages et recommence.")
+func errRunning() error { return errors.New(T("e_running")) }
+func errChanged() error { return errors.New(T("e_changed")) }
 
 func explain(err error, p string) error {
 	if errors.Is(err, os.ErrPermission) {
-		return fmt.Errorf("Windows refuse l'écriture dans %s. Vérifie que le fichier n'est pas en lecture seule, ou relance l'outil en administrateur.", filepath.Base(p))
+		return errors.New(T("e_perm", "f", filepath.Base(p)))
 	}
-	return fmt.Errorf("Écriture impossible dans %s : %v", filepath.Base(p), err)
+	return errors.New(T("e_write", "f", filepath.Base(p), "e", err.Error()))
 }
 
 // commit copie d'abord tous les fichiers, puis écrit. En cas d'échec, il remet
@@ -99,7 +100,7 @@ func (a *App) commit(title string, lines []string, files map[string][]byte) erro
 		err := writeInPlace(p, files[p])
 		if err == nil {
 			if chk, e := os.ReadFile(p); e != nil || !bytes.Equal(chk, files[p]) {
-				err = errors.New("le fichier relu est différent")
+				err = errors.New("read-back mismatch")
 			}
 		}
 		if err != nil {
@@ -152,7 +153,7 @@ func (a *App) backups() []Backup {
 
 func (a *App) restore(id string) error {
 	if gameRunning() {
-		return errRunning
+		return errRunning()
 	}
 	for _, b := range a.backups() {
 		if b.ID != id {
@@ -161,7 +162,7 @@ func (a *App) restore(id string) error {
 		files := map[string][]byte{}
 		for i, p := range b.Files {
 			if !a.allowed(p) {
-				return fmt.Errorf("%s n'est plus dans les dossiers configurés.", filepath.Base(p))
+				return errors.New(T("e_outside", "f", filepath.Base(p)))
 			}
 			c, err := os.ReadFile(filepath.Join(a.data, "copies", id, fmt.Sprint(i)))
 			if err != nil {
@@ -169,9 +170,9 @@ func (a *App) restore(id string) error {
 			}
 			files[p] = c
 		}
-		return a.commit("Retour à une copie", []string{"Remis comme avant : " + b.Title}, files)
+		return a.commit(T("bk_restore"), []string{T("bk_restore_l", "t", b.Title)}, files)
 	}
-	return errors.New("Cette copie n'existe plus.")
+	return errors.New(T("e_nobackup"))
 }
 
 func (a *App) allowed(p string) bool {
@@ -188,7 +189,7 @@ type Change struct{ ID, Value string }
 // save écrit les réglages. Le booléen dit si un build AMUMSS est nécessaire.
 func (a *App) save(ch []Change) (bool, error) {
 	if gameRunning() {
-		return false, errRunning
+		return false, errRunning()
 	}
 	type edit struct {
 		s, e int
@@ -201,7 +202,7 @@ func (a *App) save(ch []Change) (bool, error) {
 	for _, c := range ch {
 		p := a.cur.params[c.ID]
 		if p == nil {
-			return false, errChanged
+			return false, errChanged()
 		}
 		v, err := checkValue(p, c.Value)
 		if err != nil {
@@ -215,7 +216,7 @@ func (a *App) save(ch []Change) (bool, error) {
 				titles[m.Name] = true
 			}
 		}
-		lines = append(lines, fmt.Sprintf("%s, %s : %s, avant %s", p.Group, p.Label, showP(p, v), showP(p, p.Value)))
+		lines = append(lines, T("bk_line", "g", p.Group, "l", p.Label, "a", showP(p, v), "b", showP(p, p.Value)))
 		edits[p.path] = append(edits[p.path], edit{p.start, p.end, v})
 		shas[p.path] = p.sha
 		build = build || p.Source == "lua"
@@ -241,7 +242,7 @@ func (a *App) save(ch []Change) (bool, error) {
 			return false, explain(err, p)
 		}
 		if sum(b) != shas[p] {
-			return false, errChanged
+			return false, errChanged()
 		}
 		sort.Slice(es, func(i, j int) bool { return es[i].s > es[j].s })
 		for _, e := range es {
@@ -267,23 +268,23 @@ func showP(p *Param, v string) string {
 func show(v string) string {
 	switch strings.ToLower(v) {
 	case "true":
-		return "activé"
+		return T("v_on")
 	case "false":
-		return "désactivé"
+		return T("v_off")
 	case "":
-		return "vide"
+		return T("v_empty")
 	}
 	if strings.Contains(v, ".") && numRe.MatchString(v) {
 		v = strings.TrimSuffix(strings.TrimRight(v, "0"), ".")
 	}
-	return strings.Replace(v, ".", ",", 1)
+	return v
 }
 
 var onRe = regexp.MustCompile(`(<Property name="Enabled(?:VR)?" value=")(?:true|false)"`)
 
 func (a *App) toggle(id string, on bool) error {
 	if gameRunning() {
-		return errRunning
+		return errRunning()
 	}
 	for _, m := range a.cur.Mods {
 		if m.ID != id {
@@ -304,20 +305,20 @@ func (a *App) toggle(id string, on bool) error {
 			}
 			seg := onRe.ReplaceAll(b[x[0]:end], []byte(fmt.Sprintf(`${1}%v"`, on)))
 			nb := append(append(append([]byte{}, b[:x[0]]...), seg...), b[end:]...)
-			w := "désactivé"
+			w := T("bk_off")
 			if on {
-				w = "activé"
+				w = T("bk_on")
 			}
-			return a.commit(m.Name, []string{"Mod " + w}, map[string][]byte{p: nb})
+			return a.commit(m.Name, []string{w}, map[string][]byte{p: nb})
 		}
-		return errors.New("Le jeu ne connaît pas encore ce mod. Lance-le une fois, puis réessaie.")
+		return errors.New(T("e_unlisted"))
 	}
-	return errChanged
+	return errChanged()
 }
 
 func (a *App) allOn() error {
 	if gameRunning() {
-		return errRunning
+		return errRunning()
 	}
 	p := a.settingsFile()
 	b, err := os.ReadFile(p)
@@ -325,5 +326,5 @@ func (a *App) allOn() error {
 		return explain(err, p)
 	}
 	nb := bytes.Replace(b, []byte(`name="DisableAllMods" value="true"`), []byte(`name="DisableAllMods" value="false"`), 1)
-	return a.commit("Tous les mods", []string{"Mods réactivés dans le jeu"}, map[string][]byte{p: nb})
+	return a.commit(T("bk_all"), []string{T("all_done")}, map[string][]byte{p: nb})
 }
