@@ -185,6 +185,15 @@ func (f *Manifest) span(t tag, a, b **float64) {
 	f.problem("pb_num", "@"+t.name+" "+t.text)
 }
 
+func (f *Manifest) stepOf(t tag) float64 {
+	x, err := strconv.ParseFloat(t.text, 64)
+	if err != nil || !(x > 0) || math.IsInf(x, 0) {
+		f.problem("pb_num", "@step "+t.text)
+		return 0
+	}
+	return x
+}
+
 // read ajoute au Manifest ce que dit un commentaire. s est le réglage qu'il décrit, s'il y en a un.
 func (f *Manifest) read(text string, s *Setting) {
 	tags, _, odd := tagsOf(text)
@@ -244,6 +253,10 @@ func (f *Manifest) read(text string, s *Setting) {
 			ps.Info.set(t.lang, t.text)
 			continue
 		}
+		if s == nil && ps == nil && t.name == "step" { // hors de tout réglage : le pas par défaut du mod
+			f.Step = f.stepOf(t)
+			continue
+		}
 		if s == nil {
 			f.problem("pb_ctx", "@"+t.name)
 			continue
@@ -264,10 +277,7 @@ func (f *Manifest) read(text string, s *Setting) {
 			y := t.text != "no" && t.text != "false"
 			s.Advanced = &y
 		case "step":
-			if s.Step, _ = strconv.ParseFloat(t.text, 64); s.Step <= 0 || math.IsInf(s.Step, 0) || math.IsNaN(s.Step) {
-				s.Step = 0
-				f.problem("pb_num", "@step "+t.text)
-			}
+			s.Step = f.stepOf(t)
 		case "range":
 			f.span(t, &s.Low, &s.High)
 		case "limits":
@@ -329,7 +339,7 @@ func (f *Manifest) attach(b []byte, lua bool, ps []*Param) {
 			f.read(n.text, &s)
 			f.at[p] = s
 		} else {
-			f.problem("pb_ctx", "@"+t[0].name)
+			f.read(n.text, nil) // seul un @step a un sens ici
 		}
 	}
 }

@@ -66,7 +66,7 @@ Yours probably works already. To make it fully compatible, let its files talk to
 -->
 ```
 
-The tool turns them into a page with your explanations, warnings, sliders, presets and name. Each setting has its own step, so one can move by 0.1 and the next by 1000. Everything is optional, and the game ignores it.
+The tool turns them into a page with your explanations, warnings, sliders, presets and name. Set one step for the whole mod, or give each setting its own: one can move by 0.1 and the next by 1000. Everything is optional, and the game ignores it.
 
 **Watch the bolt** beside your mod's name. It starts at 50% for an ordinary mod and fills up with each thing you add. At 100%, it's supercharged. Click it to see what's missing.
 

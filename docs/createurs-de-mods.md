@@ -66,6 +66,7 @@ Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `
 | `@author` | Ton nom. |
 | `@about` | Une ou deux phrases sur le mod. |
 | `@nexus` | Le numéro dans l'adresse Nexus Mods, pour le bouton. |
+| `@step 5` | Le pas par défaut de tous les réglages. Chacun peut avoir le sien, voir plus bas. |
 
 **Pour un réglage**, après `@setting Nom` ou à côté de la valeur
 
@@ -81,14 +82,19 @@ Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `
 | `@unit s` | Affichée après la valeur, 8 caractères au plus. |
 | `@advanced` | Le range dans les réglages techniques. |
 
-**Un pas pour chaque réglage.** Un même mod peut mélanger des pas fins et des pas larges :
+**Un pas pour tous, ou un pour chacun.** Écris `@step` en haut, avant le premier `@setting` : il devient la valeur par défaut de tous les réglages du mod. Chaque réglage peut quand même avoir le sien, qui l'emporte :
 
 ```
+@mod Mon vaisseau
+@step 5
+
+@setting HoverMinSpeed
+  @info Prend le pas par défaut, 5.
 @setting MiniWarpChargeTime @step 0.1
 @setting MiniWarpSpeed      @step 1000
 ```
 
-Tout nombre au-dessus de 0 convient, avec un point pour les décimales. Sans `@step`, l'outil en choisit un selon la taille de la valeur. Le joueur peut garder Maj enfoncée pour aller dix fois plus vite.
+Tout nombre au-dessus de 0 convient, avec un point pour les décimales. Un nombre entier avance toujours d'au moins 1, sauf si tu donnes à ce réglage son propre pas à virgule. Sans aucun `@step`, l'outil en choisit un selon la taille de la valeur. Le joueur peut garder Maj enfoncée pour aller dix fois plus vite.
 
 **Le même réglage sur plusieurs objets.** Mets l'`_id` de l'objet devant. Ce que tu écris pour `Rate` vaut pour tous, et `BIOROOM/Rate` le complète :
 

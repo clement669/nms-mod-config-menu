@@ -66,6 +66,7 @@ Ship the `.lua` file in your mod's folder, with the same name as in `ModScript`.
 | `@author` | Your name. |
 | `@about` | One or two sentences about the mod. |
 | `@nexus` | The number in your Nexus Mods address, for the button. |
+| `@step 5` | Default step for all settings. Each one can have its own, see below. |
 
 **About a setting**, after `@setting Name` or beside the value
 
@@ -81,14 +82,19 @@ Ship the `.lua` file in your mod's folder, with the same name as in `ModScript`.
 | `@unit s` | Shown after the value, 8 characters at most. |
 | `@advanced` | Hides it behind "technical settings". |
 
-**A step for each setting.** One mod can mix fine and coarse steps:
+**One step for all, or one for each.** Write `@step` at the top, before the first `@setting`, and it becomes the default for every setting in the mod. Any setting can still have its own, which wins:
 
 ```
+@mod My ship
+@step 5
+
+@setting HoverMinSpeed
+  @info Uses the default step, 5.
 @setting MiniWarpChargeTime @step 0.1
 @setting MiniWarpSpeed      @step 1000
 ```
 
-Any number above 0 works. Without `@step`, the tool picks one from the size of the value. Players can hold Shift to go ten times faster.
+Any number above 0 works. Whole numbers always move by at least 1, unless you give that setting a decimal step of its own. Without any `@step`, the tool picks one from the size of the value. Players can hold Shift to go ten times faster.
 
 **The same setting on several objects.** Put the object's `_id` first. What you write for `Rate` applies to all of them, and `BIOROOM/Rate` adds to it:
 

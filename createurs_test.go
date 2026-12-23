@@ -274,3 +274,22 @@ func TestStepPerSetting(t *testing.T) {
 		t.Fatalf("%+v %+v", p[0], p[1])
 	}
 }
+
+func TestDefaultStep(t *testing.T) {
+	const body = `<Data><Property name="Libre" value="8.0" /><Property name="Fin" value="3" /><Property name="Large" value="30000" /><Property name="Actif" value="true" /></Data>`
+	for _, x := range []string{"<!-- @mod Pas @step 5 @setting Fin @step 0.1 @setting Large @step 1000 -->\n", "<!-- @step 5 -->\n\n<!-- @setting Fin @step 0.1 @setting Large @step 1000 -->\n"} {
+		a := fakeGame(t)
+		addMod(t, a, "Pas", map[string]string{"GCX.GLOBAL.EXML": x + body})
+		m := mod(t, a, "Pas")
+		p := m.Params
+		if p[0].Step != 5 || p[1].Step != 0.1 || p[2].Step != 1000 || p[3].Step != 0 || len(m.Score.Problems) != 0 {
+			t.Fatalf("%+v %+v", p[0], m.Score)
+		}
+	}
+	// Un défaut à virgule ne transforme pas les entiers du jeu.
+	a := fakeGame(t)
+	addMod(t, a, "Pas", map[string]string{"GCX.GLOBAL.EXML": "<!-- @mod Pas @step 0.1 -->\n" + body, manifestName: `{"format":1,"step":0.5}`})
+	if p := mod(t, a, "Pas").Params; p[0].Step != 0.5 || p[1].Kind != "int" {
+		t.Fatalf("%+v %+v", p[0], p[1])
+	}
+}

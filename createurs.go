@@ -77,6 +77,7 @@ type Manifest struct {
 	Groups            map[string]Text
 	Settings          map[string]Setting
 	Presets           []*Preset
+	Step              float64 // pas par défaut de tous les réglages
 
 	at       map[*Param]Setting // ce qui est écrit à côté d'une valeur
 	problems []string           // ce que l'outil n'a pas compris
@@ -127,6 +128,9 @@ func (f *Manifest) under(c *Manifest) {
 	}
 	if f.Nexus == 0 {
 		f.Nexus = c.Nexus
+	}
+	if f.Step <= 0 {
+		f.Step = c.Step
 	}
 	if len(f.Presets) == 0 {
 		f.Presets = c.Presets
@@ -255,6 +259,10 @@ func (a *App) enrich(m *Mod, f *Manifest) {
 	m.Rich = true
 	used := map[string]bool{}
 	for _, p := range m.Params {
+		// Un nombre entier reste entier : le pas par défaut ne dit rien de lui en particulier.
+		if f.Step > 0 && (p.Kind == "int" || p.Kind == "float") {
+			p.Step = f.Step
+		}
 		if t := f.Groups[p.rawGroup]; t != nil {
 			if s, _ := t.in(a.lang, 60); s != "" {
 				p.Group = s

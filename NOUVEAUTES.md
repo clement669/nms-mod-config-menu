@@ -5,12 +5,12 @@
 ### English
 
 - A step such as 0.1 now also works on a setting the mod wrote as a whole number (3 instead of 3.0).
-- The author guide shows how to give each setting its own step.
+- Mod authors can set a default `@step` for the whole mod, and still give any setting its own.
 
 ### Français
 
 - Un pas comme 0,1 marche maintenant aussi sur un réglage que le mod a écrit en nombre entier (3 au lieu de 3.0).
-- Le guide des auteurs montre comment donner à chaque réglage son propre pas.
+- Les auteurs de mods peuvent donner un `@step` par défaut à tout le mod, et garder un pas propre à chaque réglage.
 
 ## 1.8.0
 

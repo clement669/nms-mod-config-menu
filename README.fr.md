@@ -66,7 +66,7 @@ Le tien marche sans doute déjà. Pour le rendre pleinement compatible, laisse s
 -->
 ```
 
-L'outil en fait une page avec tes explications, tes avertissements, des curseurs, des préréglages et ton nom. Chaque réglage a son propre pas : l'un peut avancer de 0,1 et le suivant de 1000. Tout est facultatif, et le jeu n'en tient pas compte.
+L'outil en fait une page avec tes explications, tes avertissements, des curseurs, des préréglages et ton nom. Donne un pas à tout le mod, ou un pas à chaque réglage : l'un peut avancer de 0,1 et le suivant de 1000. Tout est facultatif, et le jeu n'en tient pas compte.
 
 **Regarde l'éclair** à côté du nom de ton mod. Il part de 50 % pour un mod ordinaire et se remplit à chaque ajout. À 100 %, il crépite. Clique dessus pour voir ce qui manque.
 
