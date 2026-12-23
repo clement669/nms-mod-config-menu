@@ -25,14 +25,22 @@ Mets un seul commentaire en haut du fichier, juste sous la première ligne :
     @range 10..200
     @step 5
 
-  @preset Rocket = JetpackMaxUpSpeed 120
+  @setting JetpackFillRate
+    @label Refill speed
+    @info Higher refills your jetpack faster.
+    @vanilla 0.5
+    @range 0.1..3
+    @step 0.1
+
+  @preset Rocket = JetpackMaxUpSpeed 120, JetpackFillRate 2
 -->
 <Data template="GcPlayerGlobals">
   <Property name="JetpackMaxUpSpeed" value="45.000000" />
+  <Property name="JetpackFillRate" value="0.700000" />
 </Data>
 ```
 
-C'est tout. Ce mod a maintenant un nom clair, une explication, un avertissement à part, un curseur, un préréglage et des boutons qui avancent de 5 en 5.
+C'est tout. Ce mod a maintenant un nom clair, une explication, un avertissement à part, un curseur, un préréglage, et un pas pour chaque réglage : 5 pour la montée, 0,1 pour la recharge.
 
 ## Mods en script (`.lua`, pour AMUMSS)
 
@@ -69,9 +77,18 @@ Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `
 | `@vanilla` | La valeur du jeu, sans aucun mod. |
 | `@range 10..200` | La plage conseillée. Elle ajoute un curseur. On peut la dépasser, avec un avertissement. |
 | `@limits 0..500` | Les bornes absolues. L'outil refuse d'aller au-delà. |
-| `@step 5` | De combien les boutons + et −, et le curseur, changent ce réglage. |
+| `@step 5` | De combien les boutons + et −, et le curseur, changent ce réglage. Chacun a le sien. |
 | `@unit s` | Affichée après la valeur, 8 caractères au plus. |
 | `@advanced` | Le range dans les réglages techniques. |
+
+**Un pas pour chaque réglage.** Un même mod peut mélanger des pas fins et des pas larges :
+
+```
+@setting MiniWarpChargeTime @step 0.1
+@setting MiniWarpSpeed      @step 1000
+```
+
+Tout nombre au-dessus de 0 convient, avec un point pour les décimales. Sans `@step`, l'outil en choisit un selon la taille de la valeur. Le joueur peut garder Maj enfoncée pour aller dix fois plus vite.
 
 **Le même réglage sur plusieurs objets.** Mets l'`_id` de l'objet devant. Ce que tu écris pour `Rate` vaut pour tous, et `BIOROOM/Rate` le complète :
 

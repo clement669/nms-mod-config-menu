@@ -257,3 +257,20 @@ func TestGiftUpdate(t *testing.T) {
 		t.Fatal("mise à jour")
 	}
 }
+
+func TestStepPerSetting(t *testing.T) {
+	a := fakeGame(t)
+	addMod(t, a, "Pas", map[string]string{"GCX.GLOBAL.EXML": `<!-- @setting Fin @step 0.1 @setting Large @step 1000 -->
+<Data><Property name="Fin" value="3" /><Property name="Large" value="30000" /></Data>`})
+	p := mod(t, a, "Pas").Params
+	if p[0].Step != 0.1 || p[0].Kind != "float" || p[1].Step != 1000 || p[1].Kind != "int" {
+		t.Fatalf("%+v %+v", p[0], p[1])
+	}
+	if _, err := a.save([]Change{{p[0].ID, "3.1"}, {p[1].ID, "31000"}}); err != nil {
+		t.Fatal(err)
+	}
+	p = mod(t, a, "Pas").Params
+	if p[0].Value != "3.1" || p[0].Step != 0.1 || p[1].Value != "31000" {
+		t.Fatalf("%+v %+v", p[0], p[1])
+	}
+}

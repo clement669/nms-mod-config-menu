@@ -83,6 +83,6 @@ func (a *App) document(m *Mod, p *Param) {
 	p.Low, p.High = e.Low, e.High
 	p.ranged = e.Low != nil && e.High != nil || e.Min != nil && e.Max != nil
 	if e.Step > 0 {
-		p.Step = e.Step
+		p.setStep(e.Step)
 	}
 }

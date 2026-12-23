@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.8.1
+
+### English
+
+- A step such as 0.1 now also works on a setting the mod wrote as a whole number (3 instead of 3.0).
+- The author guide shows how to give each setting its own step.
+
+### Français
+
+- Un pas comme 0,1 marche maintenant aussi sur un réglage que le mod a écrit en nombre entier (3 au lieu de 3.0).
+- Le guide des auteurs montre comment donner à chaque réglage son propre pas.
+
 ## 1.8.0
 
 ### English

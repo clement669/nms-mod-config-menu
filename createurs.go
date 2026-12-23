@@ -289,6 +289,19 @@ func (a *App) enrich(m *Mod, f *Manifest) {
 	slices.Sort(f.problems)
 }
 
+// setStep fixe le pas d'un réglage. Un pas à virgule dit que ce réglage accepte
+// les décimales, même si le mod l'a écrit « 3 » et non « 3.0 ».
+func (p *Param) setStep(x float64) {
+	p.Step = x
+	if x != math.Trunc(x) {
+		for _, q := range append([]*Param{p}, p.twins...) {
+			if q.Kind == "int" {
+				q.Kind = "float"
+			}
+		}
+	}
+}
+
 func (a *App) apply(p *Param, s Setting) {
 	if t, l := s.Info.in(a.lang, 600); t != "" {
 		p.Help, p.Warn, p.Auto, p.Guess, p.Doc = t, "", false, false, ""
@@ -310,7 +323,7 @@ func (a *App) apply(p *Param, s Setting) {
 		p.Advanced = *s.Advanced
 	}
 	if s.Step > 0 {
-		p.Step = s.Step
+		p.setStep(s.Step)
 	}
 	if v := rawValue(s.Vanilla); v != "" && len(v) < 40 {
 		p.Game, p.GameBy = v, false

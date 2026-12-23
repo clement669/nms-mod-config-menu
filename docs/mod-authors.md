@@ -25,14 +25,22 @@ Put one comment at the top of the file, just under the first line:
     @range 10..200
     @step 5
 
-  @preset Rocket = JetpackMaxUpSpeed 120
+  @setting JetpackFillRate
+    @label Refill speed
+    @info Higher refills your jetpack faster.
+    @vanilla 0.5
+    @range 0.1..3
+    @step 0.1
+
+  @preset Rocket = JetpackMaxUpSpeed 120, JetpackFillRate 2
 -->
 <Data template="GcPlayerGlobals">
   <Property name="JetpackMaxUpSpeed" value="45.000000" />
+  <Property name="JetpackFillRate" value="0.700000" />
 </Data>
 ```
 
-That's all. This mod now has a clear name, an explanation, a separate warning, a slider, a preset and buttons that go 5 by 5.
+That's all. This mod now has a clear name, an explanation, a separate warning, a slider, a preset, and a step for each setting: 5 for the climb speed, 0.1 for the refill.
 
 ## Script mods (`.lua`, for AMUMSS)
 
@@ -69,9 +77,18 @@ Ship the `.lua` file in your mod's folder, with the same name as in `ModScript`.
 | `@vanilla` | The game's value, without any mod. |
 | `@range 10..200` | Recommended range. It adds a slider. Players can go past it, with a warning. |
 | `@limits 0..500` | Hard limits. The tool refuses anything beyond. |
-| `@step 5` | How much the + and − buttons, and the slider, change this setting. |
+| `@step 5` | How much the + and − buttons, and the slider, change this setting. Each setting has its own. |
 | `@unit s` | Shown after the value, 8 characters at most. |
 | `@advanced` | Hides it behind "technical settings". |
+
+**A step for each setting.** One mod can mix fine and coarse steps:
+
+```
+@setting MiniWarpChargeTime @step 0.1
+@setting MiniWarpSpeed      @step 1000
+```
+
+Any number above 0 works. Without `@step`, the tool picks one from the size of the value. Players can hold Shift to go ten times faster.
 
 **The same setting on several objects.** Put the object's `_id` first. What you write for `Rate` applies to all of them, and `BIOROOM/Rate` adds to it:
 
