@@ -346,7 +346,10 @@
   "cf_see": "Konflikt ansehen",
   "cf_note": "Diese Mod ändert dasselbe wie: {m}.",
   "cf_help": "Das Tool vergleicht deine aktivierten Mods Wert für Wert und sagt dir, welche sich durchsetzt.",
-  "cf_check": "Konflikte ansehen"
+  "cf_check": "Konflikte ansehen",
+  "tp_place": "WICHTIG: Lass diese Datei im Ordner deiner Mod ({d}) und packe sie in das Archiv, das du veröffentlichst, zum Beispiel auf Nexus Mods.",
+  "tp_place2": "Ohne sie sehen Spieler, die deine Mod herunterladen, deine Erklärungen nicht.",
+  "as_ship": "Denk daran, sie in das veröffentlichte Archiv zu packen: Sie bringt deine Erklärungen zu den Spielern."
  },
  "mods": {
   "ultra base building": "Fügt 919 Deko-Objekte (Kreaturen, Pflanzen, Felsen, Gebäude) in den UBB-Reitern des Baumenüs hinzu. Regelt auch Strom und Limits der Basen.",

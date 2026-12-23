@@ -346,7 +346,10 @@
   "cf_see": "See the conflict",
   "cf_note": "This mod changes the same things as: {m}.",
   "cf_help": "The tool compares your enabled mods value by value and tells you which one wins.",
-  "cf_check": "See conflicts"
+  "cf_check": "See conflicts",
+  "tp_place": "IMPORTANT: keep this file in your mod's folder ({d}), and include it in the archive you publish, on Nexus Mods for example.",
+  "tp_place2": "Without it, players who download your mod won't see your explanations.",
+  "as_ship": "Remember to include it in the archive you publish: it's what brings your explanations to players."
  },
  "mods": {
   "ultra base building": "Adds 919 decoration items (creatures, plants, rocks, buildings) in the UBB tabs of the build menu. It also controls base power and limits.",

@@ -22,7 +22,15 @@ Si tu dis deux fois la même chose, le commentaire à côté de la valeur l'empo
 
 Le plus rapide : ouvre ton mod dans l'outil, clique sur l'éclair, puis sur **Préparer le fichier d'infos**. L'outil crée `nmsMCM_infos.txt` dans le dossier de ton mod, avec tous tes réglages déjà listés, et l'ouvre. Remplis ce que tu veux : les lignes laissées vides sont ignorées. Si tu ajoutes des réglages plus tard, le même endroit propose d'ajouter ceux qui manquent, sans toucher à ton texte.
 
-Pense à joindre ce fichier quand tu partages ton mod.
+**Livre ce fichier avec ton mod.** Mets-le dans le dossier du mod, à l'intérieur de l'archive que tu publies sur Nexus Mods ou ailleurs. Sans lui, les joueurs qui téléchargent ton mod ne verront pas tes explications.
+
+```text
+My Mod.zip
+└─ My Mod/
+   ├─ nmsMCM_infos.txt
+   └─ GLOBALS/
+      └─ GCPLAYERGLOBALS.GLOBAL.EXML
+```
 
 Tu peux aussi l'écrire toi-même. Ton code ne change pas d'une ligne :
 

@@ -346,7 +346,10 @@
   "cf_see": "Voir le conflit",
   "cf_note": "Ce mod change les mêmes choses que : {m}.",
   "cf_help": "L'outil compare tes mods activés valeur par valeur et te dit lequel l'emporte.",
-  "cf_check": "Voir les conflits"
+  "cf_check": "Voir les conflits",
+  "tp_place": "IMPORTANT : laisse ce fichier dans le dossier de ton mod ({d}), et mets-le dans l'archive que tu publies, sur Nexus Mods par exemple.",
+  "tp_place2": "Sans lui, les joueurs qui téléchargent ton mod ne verront pas tes explications.",
+  "as_ship": "Pense à le mettre dans l'archive que tu publies : c'est lui qui apporte tes explications aux joueurs."
  },
  "mods": {
   "ultra base building": "Ajoute 919 objets de décoration (créatures, plantes, rochers, bâtiments) dans les onglets UBB du menu de construction. Il règle aussi l'électricité et les limites des bases.",

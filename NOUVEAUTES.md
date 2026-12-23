@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.10.1
+
+### English
+
+- For mod authors: the info file, the bolt's window and the guide now say to include the file in the archive you publish, so players get your explanations.
+
+### Français
+
+- Pour les auteurs de mods : le fichier d'infos, la fenêtre de l'éclair et le guide rappellent maintenant de mettre ce fichier dans l'archive publiée, pour que les joueurs reçoivent tes explications.
+
 ## 1.10.0
 
 ### English

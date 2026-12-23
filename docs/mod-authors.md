@@ -22,7 +22,15 @@ If you say the same thing twice, the comment beside the value wins, then the sep
 
 The quickest way: open your mod in the tool, click the bolt, then **Prepare the info file**. The tool creates `nmsMCM_infos.txt` in your mod's folder with all your settings already listed, and opens it. Fill in what you like: lines left empty are ignored. If you add settings later, the same place offers to add the missing ones without touching your text.
 
-Remember to include the file when you share your mod.
+**Ship the file with your mod.** Put it in the mod's folder, inside the archive you publish on Nexus Mods or elsewhere. Without it, players who download your mod won't see your explanations.
+
+```text
+My Mod.zip
+└─ My Mod/
+   ├─ nmsMCM_infos.txt
+   └─ GLOBALS/
+      └─ GCPLAYERGLOBALS.GLOBAL.EXML
+```
 
 You can also write it yourself. Your code doesn't change at all:
 

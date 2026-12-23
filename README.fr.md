@@ -72,7 +72,7 @@ L'outil en fait une page avec tes explications, tes avertissements, des curseurs
 
 **Regarde l'éclair** à côté du nom de ton mod. Il part de 50 % pour un mod ordinaire et se remplit à chaque ajout. À 100 %, il crépite. Clique dessus pour voir ce qui manque.
 
-**Tu ne pars pas d'une page blanche.** Clique sur l'éclair, puis sur **Préparer le fichier d'infos** : l'outil y liste tous tes réglages, et tu n'as plus qu'à écrire tes phrases.
+**Tu ne pars pas d'une page blanche.** Clique sur l'éclair, puis sur **Préparer le fichier d'infos** : l'outil y liste tous tes réglages, et tu n'as plus qu'à écrire tes phrases. Mets ensuite ce fichier dans l'archive que tu publies, pour que les joueurs reçoivent tes explications avec le mod.
 
 Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous les mots-clés, avec des exemples à copier.
 

@@ -72,7 +72,7 @@ The tool turns them into a page with your explanations, warnings, sliders, prese
 
 **Watch the bolt** beside your mod's name. It starts at 50% for an ordinary mod and fills up with each thing you add. At 100%, it's supercharged. Click it to see what's missing.
 
-**You don't have to start from a blank page.** Click the bolt, then **Prepare the info file**: the tool lists all your settings in it, and you just write your sentences.
+**You don't have to start from a blank page.** Click the bolt, then **Prepare the info file**: the tool lists all your settings in it, and you just write your sentences. Then include that file in the archive you publish, so players get your explanations with the mod.
 
 The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with examples to copy.
 

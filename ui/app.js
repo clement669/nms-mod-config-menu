@@ -252,7 +252,7 @@ function scoreBox(m){
       el('p',{},n===100?t('cp_full')+' ':'',t('cp_lead')),
       el('ul',{class:'parts'},m.score.parts.map(x=>el('li',{class:x.got>=x.max?'ok':x.got?'some':null},el('div',{},el('b',{},t('cp_'+x.key)),el('span',{},t('cp_'+x.key+'_h'))),el('em',{},x.got.toLocaleString(LANG)+' / '+x.max),el('i',{style:'--v:'+x.got/x.max,'aria-hidden':'true'})))),
       m.score.problems&&el('div',{class:'fixes'},el('b',{},t('cp_fix')),el('ul',{},m.score.problems.map(x=>el('li',{},x)))),
-      (m.todo||m.infos)&&el('div',{class:'author'},el('b',{},t('as_h')),el('p',{},t('as_p')),el('div',{class:'acts'},
+      (m.todo||m.infos)&&el('div',{class:'author'},el('b',{},t('as_h')),el('p',{},t('as_p')),m.infos?el('p',{},el('b',{},t('as_ship'))):null,el('div',{class:'acts'},
         !m.infos?make(m.todo?'as_new':null):m.todo?make(null,m.todo):null,m.infos?el('button',{class:'link',onclick:()=>infos(m,'open',d)},t('as_open')):null)),
       el('div',{class:'acts'},el('button',{class:'plain',onclick:guide},t(n<100?'cp_how':'cp_doc')),el('button',{class:'plain',onclick:()=>d.close()},t('close')))));
   document.body.append(d);d.showModal();
