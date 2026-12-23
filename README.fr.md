@@ -6,7 +6,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ![Les réglages d'un mod, avec l'explication de celui qui est sélectionné](docs/settings-fr.png)
 
-**[Télécharger la dernière version](https://github.com/clement669/nms-mod-config-menu/releases/latest)** (Windows, gratuit, rien à installer)
+**[Télécharger la dernière version](https://github.com/clement669/nms-mod-config-menu/releases/latest)** (Windows, gratuit, un seul fichier, sans installateur)
 
 ## Ce qu'il fait
 
@@ -15,6 +15,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Il active ou désactive un mod** d'un clic, sans rien supprimer.
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
 - **Il te prévient** quand deux mods remplacent le même fichier, ou quand le jeu a désactivé tous tes mods.
+- **Il recrée les mods en script à ta place.** Certains mods sont fournis en script pour AMUMSS. L'outil le lance en arrière-plan, montre l'avancement, puis te laisse choisir ce qu'il installe.
 - **Il parle ta langue** : français, anglais, espagnol, portugais et allemand.
 - **Il propose ses mises à jour**, et ne les installe qu'avec ton accord.
 
@@ -24,6 +25,8 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 2. Ouvre-le. S'il ne trouve pas le jeu, il te demande son dossier.
 3. Choisis un mod, change ce que tu veux, puis clique sur Enregistrer.
 4. Lance le jeu. Les changements s'appliquent à son prochain démarrage.
+
+**Faut-il autre chose ?** Pas pour la plupart des mods. Seuls ceux fournis en script ont besoin d'[AMUMSS](https://github.com/HolterPhylo/AMUMSS), un outil gratuit, fait par d'autres, à télécharger à part. Si tu n'en as pas, tu peux l'ignorer.
 
 ## Est-ce sans risque ?
 
@@ -40,7 +43,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - Il règle les mods, il ne les télécharge pas et ne les installe pas. Il fonctionne avec Vortex comme avec les mods installés à la main. Si Vortex réinstalle un mod, ses réglages redeviennent ceux de l'auteur.
 - Certains mods n'ont rien à régler, comme un nouveau modèle ou une couleur. Ils sont listés pour que tu puisses les activer ou les désactiver.
 - Les mods livrés en fichiers `.pak` ou `.MBIN` ne sont pas lisibles : leurs réglages n'apparaissent pas.
-- Si tu utilises [AMUMSS](https://github.com/HolterPhylo/AMUMSS), l'outil peut aussi changer les réglages de tes scripts. Il reste ensuite à recréer le mod avec AMUMSS.
+- Avec AMUMSS, tous tes scripts actifs sont recréés à chaque fois, ce qui peut prendre quelques minutes. Rien n'entre dans le jeu sans ton accord.
 - L'outil est jeune. Si un mod s'affiche mal ou qu'une explication est fausse, [dis-le ici](https://github.com/clement669/nms-mod-config-menu/issues).
 
 ---

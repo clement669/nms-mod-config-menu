@@ -2,11 +2,20 @@ name: Publier
 # Publie une version quand le numéro change dans update.go.
 on:
   push:
-    branches: [main]
+    branches: [main, essai]
 permissions:
   contents: write
 jobs:
+  tester:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: go test -v -timeout 5m .
   publier:
+    needs: tester
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

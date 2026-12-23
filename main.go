@@ -75,6 +75,7 @@ func main() {
 		})
 	}
 	static("/app.css", "app.css", "text/css; charset=utf-8")
+	static("/lenis.js", "lenis.min.js", "text/javascript; charset=utf-8")
 	static("/app.js", "app.js", "text/javascript; charset=utf-8")
 	static("/display.woff2", "red-hat-display-latin-wght-normal.woff2", "font/woff2")
 	static("/text.woff2", "red-hat-text-latin-wght-normal.woff2", "font/woff2")
@@ -114,6 +115,7 @@ func main() {
 		Changes          []Change
 		ID, Game, Amumss string
 		Enabled          bool
+		Folders          []string
 	}
 	api := func(name string, fn func(q req) (any, error)) {
 		mux.HandleFunc("/api/"+name, func(w http.ResponseWriter, r *http.Request) {
@@ -171,7 +173,11 @@ func main() {
 				return nil, explain(err, "config.json")
 			}
 		}
-		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI})
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded})
+	})
+	api("fold", func(q req) (any, error) {
+		a.cfg.Folded = q.Enabled
+		return map[string]any{}, a.saveCfg()
 	})
 	api("backups", func(q req) (any, error) { return a.backups(), nil })
 	api("restore", func(q req) (any, error) { return ok(a.restore(q.ID), nil) })
@@ -194,6 +200,8 @@ func main() {
 		case "copies":
 			d = filepath.Join(a.data, "copies")
 			os.MkdirAll(d, 0o755)
+		case "amumss":
+			d = a.cfg.Amumss
 		default:
 			if a.cur != nil {
 				for _, m := range a.cur.Mods {
@@ -213,6 +221,31 @@ func main() {
 			return nil, errors.New(T("e_noamumss"))
 		}
 		return map[string]any{}, runBuild(a.cfg.Amumss)
+	})
+	api("make", func(q req) (any, error) {
+		if !isAmumss(a.cfg.Amumss) {
+			return nil, errors.New(T("e_noamumss"))
+		}
+		return map[string]any{}, a.bld.begin(a.cfg.Amumss)
+	})
+	api("makestatus", func(q req) (any, error) {
+		j := a.bld.status()
+		if j.Phase == "ready" {
+			m, err := a.built()
+			if err != nil {
+				return nil, err
+			}
+			j.Mods = m
+		}
+		return j, nil
+	})
+	api("makestop", func(q req) (any, error) { a.bld.cancel(); a.bld.reset(); return map[string]any{}, nil })
+	api("makeinstall", func(q req) (any, error) {
+		err := a.installBuilt(q.Folders)
+		if err == nil {
+			a.bld.reset()
+		}
+		return ok(err, nil)
 	})
 	api("play", func(q req) (any, error) { return map[string]any{}, openURL("steam://rungameid/275850") })
 
@@ -264,6 +297,7 @@ func main() {
 	for {
 		select {
 		case exe := <-restart:
+			a.bld.cancel()
 			time.Sleep(400 * time.Millisecond) // laisse partir la réponse
 			srv.Close()
 			c := exec.Command(exe)
@@ -278,6 +312,7 @@ func main() {
 		done := live == 0 && time.Since(lastSeen) > 6*time.Second
 		lmu.Unlock()
 		if done {
+			a.bld.cancel()
 			mu.Lock()
 			return
 		}

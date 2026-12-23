@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -15,7 +16,11 @@ import (
 
 type App struct {
 	data string
-	cfg  struct{ Game, Amumss, Lang string }
+	cfg  struct {
+		Game, Amumss, Lang string
+		Folded             bool // liste des mods sans réglage repliée
+	}
+	bld  builder
 	st   struct{ Orig map[string]string }
 	d    dict
 	lang string
@@ -30,6 +35,7 @@ type Backup struct {
 	Title string   `json:"title"`
 	Lines []string `json:"lines"`
 	Files []string `json:"files"`
+	New   []string `json:"new"` // fichiers qui n'existaient pas avant
 }
 
 func (a *App) load() {
@@ -70,6 +76,7 @@ func explain(err error, p string) error {
 
 // commit copie d'abord tous les fichiers, puis écrit. En cas d'échec, il remet
 // les originaux. L'écriture se fait sur place pour garder les liens de Vortex.
+// Un contenu nil efface le fichier.
 func (a *App) commit(title string, lines []string, files map[string][]byte) error {
 	id := time.Now().Format("2006-01-02_15-04-05.000")
 	dir := filepath.Join(a.data, "copies", id)
@@ -84,6 +91,11 @@ func (a *App) commit(title string, lines []string, files map[string][]byte) erro
 	old := map[string][]byte{}
 	for i, p := range bk.Files {
 		b, err := os.ReadFile(p)
+		if errors.Is(err, os.ErrNotExist) {
+			bk.New = append(bk.New, p)
+			old[p] = nil
+			continue
+		}
 		if err != nil {
 			return explain(err, p)
 		}
@@ -97,21 +109,45 @@ func (a *App) commit(title string, lines []string, files map[string][]byte) erro
 		return explain(err, dir)
 	}
 	for i, p := range bk.Files {
-		err := writeInPlace(p, files[p])
-		if err == nil {
+		err := a.put(p, files[p])
+		if err == nil && files[p] != nil {
 			if chk, e := os.ReadFile(p); e != nil || !bytes.Equal(chk, files[p]) {
 				err = errors.New("read-back mismatch")
 			}
 		}
 		if err != nil {
 			for _, q := range bk.Files[:i+1] {
-				writeInPlace(q, old[q])
+				a.put(q, old[q])
 			}
 			return explain(err, p)
 		}
 	}
 	a.prune()
 	return nil
+}
+
+func (a *App) put(p string, b []byte) error {
+	_, err := os.Stat(p)
+	missing := errors.Is(err, os.ErrNotExist)
+	if b == nil {
+		if missing {
+			return nil
+		}
+		if err := os.Remove(p); err != nil {
+			return err
+		}
+		// Remove échoue sur un dossier non vide : on ne retire que les dossiers vidés.
+		for d := filepath.Dir(p); d != a.modsDir() && a.allowed(d) && os.Remove(d) == nil; d = filepath.Dir(d) {
+		}
+		return nil
+	}
+	if missing {
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(p, b, 0o644)
+	}
+	return writeInPlace(p, b)
 }
 
 func writeInPlace(p string, b []byte) error {
@@ -163,6 +199,10 @@ func (a *App) restore(id string) error {
 		for i, p := range b.Files {
 			if !a.allowed(p) {
 				return errors.New(T("e_outside", "f", filepath.Base(p)))
+			}
+			if slices.Contains(b.New, p) {
+				files[p] = nil
+				continue
 			}
 			c, err := os.ReadFile(filepath.Join(a.data, "copies", id, fmt.Sprint(i)))
 			if err != nil {

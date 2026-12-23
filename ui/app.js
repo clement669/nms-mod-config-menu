@@ -6,6 +6,7 @@ let U={},LANG='en',LANGS=[];
 const t=(k,v={})=>(U[k]||k).replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m);
 const tn=(k,n,v={})=>t(k+(new Intl.PluralRules(LANG).select(n)==='one'?'_one':'_other'),{n:n.toLocaleString(LANG),...v});
 const dec=()=>(1.5).toLocaleString(LANG)[1];
+let folded=false;
 let S=null,cur=null,view='mod',running=false,adv=false,q='';
 const edits=new Map(),opened=new Map();
 
@@ -31,22 +32,35 @@ const flip=v=>/^-/.test(v)?v.slice(1):/^0(\.0+)?$/.test(v)?v:'-'+v;
 const out=(p,v)=>p.neg?flip(v):v;
 const same=(p,a,b)=>p.kind==='text'?a===b:p.kind==='bool'?a.toLowerCase()===b.toLowerCase():parseFloat(a)===parseFloat(b);
 
+// Défilement adouci (Lenis), sauf si Windows demande moins d'animations.
+const glide={};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const id of['#main','#list'])
+  glide[id]=new Lenis({wrapper:$(id),content:$(id).firstElementChild,autoRaf:true,lerp:.14});
+function jump(id,y){const l=glide[id];if(!l){$(id).scrollTop=y;return}l.resize();l.scrollTo(y,{immediate:true,force:true})}
+
 function toast(msg,o={}){
   const d=el('div',{class:o.err?'err':null},el('span',{},msg),o.act&&el('button',{onclick:()=>{d.remove();o.act[1]()}},o.act[0]));
   $('#toast').replaceChildren(d);clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),o.act||o.err?12000:4500);
 }
 
 function sidebar(){
-  const cat=[[t('cat_set'),m=>!m.tool&&m.params.some(p=>!p.advanced)],[t('cat_none'),m=>!m.tool&&!m.params.some(p=>!p.advanced)],[t('cat_tools'),m=>m.tool]];
-  const top=$('#list').scrollTop;
-  $('#list').replaceChildren(...cat.flatMap(([h,f])=>{const l=S.mods.filter(f);return l.length?[el('h2',{},h),...l.map(m=>{
+  const has=m=>m.params.some(p=>!p.advanced);
+  const cat=[[t('cat_set'),m=>!m.tool&&has(m)],[t('cat_none'),m=>!m.tool&&!has(m),true],[t('cat_tools'),m=>m.tool]];
+  const top=$('#list').scrollTop,item=m=>{
     const n=m.params.filter(p=>edits.has(p.id)).length;
     return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)}},
-      el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):null)})]:[]}));
-  $('#list').scrollTop=top;
+      el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):null)};
+  $('#mods').replaceChildren(...cat.flatMap(([h,f,folds])=>{
+    const l=S.mods.filter(f);if(!l.length)return[];
+    if(!folds)return[el('h2',{},h),...l.map(item)];
+    const box=el('div',{class:'fold'+(folded?' shut':''),id:'nocfg'},el('div',{},l.map(item)));box.inert=folded;
+    const b=el('button',{'aria-expanded':String(!folded),'aria-controls':'nocfg',onclick:()=>{
+      folded=!folded;b.setAttribute('aria-expanded',String(!folded));box.classList.toggle('shut',folded);box.inert=folded;api('fold',{enabled:folded})}},h,el('small',{},l.length.toLocaleString(LANG)));
+    return[el('h2',{class:'folds'},b),box]}));
+  jump('#list',top);
   document.querySelectorAll('.foot button').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
 }
-function go(id){view='mod';cur=id;render();$('#main').scrollTop=0}
+function go(id){view='mod';cur=id;render();jump('#main',0)}
 
 function control(p){
   const lab={'aria-label':p.group+', '+p.label,'aria-describedby':'lens'};
@@ -143,7 +157,57 @@ function modPage(m){
 // Une seule zone de lecture par page : la seconde liste la partage.
 function stack(ps,id){const s=sheet(ps,id+'l');s.querySelector('#lens').remove();s.querySelector('#wire').remove();return[s]}
 const note=(x,b)=>el('div',{class:'note'},el('span',{},x),b);
-async function build(){if(edits.size)return toast(t('build_pending'),{err:true});if(await api('build'))toast(t('build_open'))}
+async function build(){
+  if(edits.size)return toast(t('build_pending'),{err:true});
+  if(!await api('make'))return;
+  q='';$('#q').value='';view='build';render();jump('#main',0);
+}
+// Suit AMUMSS : en cours, prêt à installer, ou arrêté sur un problème.
+let job=null,watching=false;
+async function watch(){
+  if(watching)return;watching=true;
+  while(view==='build'&&!q){
+    const j=await api('makestatus');if(!j)break;
+    if(view!=='build'||q)break;
+    const same=job&&job.phase===j.phase&&$('#job');job=j;
+    if(j.phase==='run'&&same)tickJob();else page(buildPage());
+    if(j.phase!=='run')break;
+    await new Promise(r=>setTimeout(r,1000));
+  }
+  watching=false;
+}
+const leaveBuild=async()=>{await api('makestop');job=null;view='mod';render();jump('#main',0)};
+function tickJob(){
+  const f=job.total?Math.max(0,job.script-1)/job.total:0,m=Math.floor(job.seconds/60),s=job.seconds%60;
+  $('#job').value=f;$('#step').textContent=job.total?t('rb_step',{n:job.script,t:job.total,m:job.name.replace(/^[+!~_ ]+/,'')}):t('rb_prep');
+  $('#time').textContent=m+':'+String(s).padStart(2,'0');$('#say').textContent=job.line;
+}
+function buildPage(){
+  const j=job;
+  if(j.phase==='run'){
+    queueMicrotask(()=>$('#job')&&tickJob());
+    return[el('h1',{},t('rb_run_h')),el('p',{class:'lead'},t('rb_run_p')),
+      el('div',{class:'job'},el('div',{class:'jobtop'},el('b',{id:'step',role:'status'}),el('span',{id:'time'})),el('progress',{id:'job',max:1,'aria-labelledby':'step'}),el('p',{id:'say',lang:'en'})),
+      el('button',{class:'plain',onclick:async()=>{await leaveBuild();toast(t('rb_stopped'))}},t('rb_stop'))];
+  }
+  const say=l=>l&&l.length?[el('h2',{class:'t'},t('rb_last')),el('pre',{class:'log',lang:'en'},l.join('\n'))]:null;
+  const links=el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('build').then(r=>r&&toast(t('build_open')))},t('rb_open')),el('button',{class:'link',onclick:()=>api('open',{id:'amumss'})},t('rb_folder')));
+  if(j.phase==='error')return[el('h1',{},t('rb_err_h')),el('p',{class:'lead'},j.error+' '+t('rb_err_p')),links,say(j.details),
+    el('div',{class:'acts'},el('button',{class:'primary',onclick:build},t('rb_retry')))];
+  if(j.phase!=='ready'){view='mod';queueMicrotask(()=>render());return[]}
+  const pick=new Set(j.mods.filter(m=>m.known&&m.changed).map(m=>m.folder)),any=j.mods.some(m=>m.changed);
+  const go=el('button',{class:'primary',onclick:async()=>{
+    go.disabled=true;const r=await api('makeinstall',{folders:[...pick]});if(!r){go.disabled=false;return}
+    job=null;view='mod';render();jump('#main',0);toast(t('rb_done'),S.steam?{act:[t('play'),()=>api('play')]}:{});
+  }},t('rb_install'));
+  const upd=()=>{go.disabled=!pick.size||running};upd();
+  return[el('h1',{},t('rb_ready_h')),el('p',{class:'lead'},t(any?'rb_ready_p':'rb_none')),
+    j.errors?note(t('rb_errs')):null,j.errors?links:null,
+    el('div',{class:'rows built'},j.mods.map(m=>{const name=m.folder.replace(/^[!~_ ]+/,'');const c=el('input',{type:'checkbox','aria-label':name,disabled:!m.changed,onchange:()=>{c.checked?pick.add(m.folder):pick.delete(m.folder);upd()}});c.checked=pick.has(m.folder);
+      return el('label',{class:'pick'},c,el('b',{},name),el('span',{},!m.changed?t('rb_same'):m.known?tn('rb_files',m.changed):t('rb_new')))})),
+    j.errors?say(j.details):null,
+    el('div',{class:'acts'},any?go:null,el('button',{class:'plain',onclick:leaveBuild},t(any?'rb_leave':'go_mods')))];
+}
 
 function searchPage(){
   const w=norm(q).split(/\s+/).filter(Boolean),res=[],mods=[];
@@ -195,21 +259,21 @@ function pathsPage(){
     el('div',{style:'margin-top:22px'},el('button',{class:'primary',onclick:async()=>{if(await api('paths',{game:g.value,amumss:a.value})){toast(t('paths_saved'));first();render()}}},t('paths_save'))),
     el('h2',{class:'t'},t('updates_h')),el('p',{class:'lead'},(ver?t('upd_using',{v:ver.current})+' ':'')+t('upd_info')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>checkUpdate(true)},t('upd_check')))];
 }
-const page=(...c)=>$('#main').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat().filter(Boolean)));
+const page=(...c)=>$('#view').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat().filter(Boolean)));
 function render(keep){
   if(!S)return;const top=$('#main').scrollTop;sidebar();bar();
   if(!S.found&&view==='mod')view='paths';
   const all=S.allOff&&view==='mod'?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
-  if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());
+  if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='build'){if(job)page(buildPage());watch()}
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
-  if(keep)$('#main').scrollTop=top;
+  if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`)||document.querySelector('.sheet .row');
   if(f&&f.offsetParent){const p=param(f.dataset.p);if(p)lens(p)}
 }
 function first(){view='mod';const m=S.mods.find(m=>!m.tool&&m.params.some(p=>p.name==='DisableBasePowerRequirements'))||S.mods.find(m=>!m.tool&&m.params.length)||S.mods[0];cur=m?m.id:null}
 
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
-document.querySelectorAll('.foot button').forEach(b=>b.addEventListener('click',()=>{q='';$('#q').value='';view=b.dataset.view;render();$('#main').scrollTop=0}));
+document.querySelectorAll('.foot button').forEach(b=>b.addEventListener('click',()=>{q='';$('#q').value='';view=b.dataset.view;render();jump('#main',0)}));
 $('#undo').addEventListener('click',()=>{edits.clear();bad.clear();render(true)});
 $('#save').addEventListener('click',async()=>{
   const n=edits.size,r=await api('save',{changes:[...edits].map(([id,value])=>({id,value}))});if(!r)return;
@@ -225,7 +289,7 @@ addEventListener('focus',()=>{if(S&&!edits.size&&view==='mod'&&!q)api('state').t
 // Une langue par fichier dans lang/ ; sans choix, l'outil suit celle de Windows.
 async function setLang(id){
   const r=await api('lang',id?{id}:{});if(!r)return false;
-  U=r.ui;LANG=r.lang;LANGS=r.langs;document.documentElement.lang=LANG;
+  U=r.ui;LANG=r.lang;folded=r.folded;LANGS=r.langs;document.documentElement.lang=LANG;
   $('#q').placeholder=t('search_ph');$('#q').setAttribute('aria-label',t('search_label'));
   $('[data-view=history]').textContent=t('history');$('[data-view=paths]').textContent=t('tool');
   $('#undo').textContent=t('undo');$('#save').textContent=t('save');

@@ -5,13 +5,15 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"syscall"
 	"unsafe"
 )
 
-const apiBase = "https://api.github.com"
-const dlBase = "https://github.com"
+// Variables pour que les tests puissent viser un faux serveur.
+var apiBase = "https://api.github.com"
+var dlBase = "https://github.com"
 
 func validExe(b []byte) bool { return len(b) > 1<<20 && b[0] == 'M' && b[1] == 'Z' }
 
@@ -130,6 +132,20 @@ func runBuild(dir string) error {
 	c.Dir = dir
 	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x10} // nouvelle console
 	return c.Start()
+}
+
+// buildCmd prépare AMUMSS sans fenêtre : l'outil lit sa sortie et lui répond.
+func buildCmd(dir string, opts []string) *exec.Cmd {
+	c := exec.Command("cmd.exe", append([]string{"/d", "/c", "BUILDMOD.bat"}, opts...)...)
+	c.Dir = dir
+	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000}
+	return c
+}
+
+func killTree(c *exec.Cmd) {
+	k := exec.Command("taskkill.exe", "/T", "/F", "/PID", strconv.Itoa(c.Process.Pid))
+	k.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000}
+	k.Run()
 }
 
 func openWindow(u, profile string) error {

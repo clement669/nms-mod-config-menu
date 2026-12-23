@@ -6,7 +6,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ![The settings of a mod, with an explanation next to the selected one](docs/settings-en.png)
 
-**[Download the latest version](https://github.com/clement669/nms-mod-config-menu/releases/latest)** (Windows, free, nothing to install)
+**[Download the latest version](https://github.com/clement669/nms-mod-config-menu/releases/latest)** (Windows, free, a single file with no installer)
 
 ## What it does
 
@@ -15,6 +15,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Turns mods on and off** with a switch, without deleting anything.
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
 - **Warns you** when two mods replace the same file, or when the game has turned all your mods off.
+- **Rebuilds script mods for you.** Some mods come as scripts for AMUMSS. The tool runs it in the background, shows the progress, then lets you choose what to install.
 - **Speaks your language**: English, French, Spanish, Portuguese and German.
 - **Offers its own updates**, and installs them only when you say yes.
 
@@ -24,6 +25,8 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 2. Open it. If it can't find the game, it asks you for the folder.
 3. Pick a mod, change what you like, then click Save.
 4. Start the game. Changes apply the next time it launches.
+
+**Do I need anything else?** Not for most mods. Only mods that come as scripts need [AMUMSS](https://github.com/HolterPhylo/AMUMSS), a free tool made by other people that you download separately. If you don't have any, you can ignore it.
 
 ## Is it safe?
 
@@ -40,7 +43,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - It adjusts mods, it doesn't download or install them. It works alongside Vortex and mods you installed by hand. If Vortex later reinstalls a mod, that mod's settings go back to the author's.
 - Some mods have nothing to adjust, such as a new model or colour. They are listed so you can turn them on or off.
 - Mods delivered as `.pak` or `.MBIN` files can't be read, so their settings don't appear.
-- If you use [AMUMSS](https://github.com/HolterPhylo/AMUMSS), the tool can also change the settings in your scripts. You then rebuild the mod with AMUMSS.
+- With AMUMSS, all your active scripts are rebuilt each time, which can take a few minutes. Nothing goes into the game until you confirm.
 - The tool is young. If a mod is shown wrongly, or an explanation is off, [tell us here](https://github.com/clement669/nms-mod-config-menu/issues).
 
 ---
