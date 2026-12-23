@@ -45,6 +45,9 @@ type Param struct {
 	Neg      bool     `json:"neg"` // consommation : négative dans le fichier, positive à l'écran
 
 	path, sha, base, key string
+	langs                int    // langues dans lesquelles l'auteur explique ce réglage
+	named                bool   // l'auteur lui a donné un nom
+	ranged               bool   // l'auteur a donné les deux bouts d'une plage
 	rawGroup             string // identifiant du groupe dans le fichier
 	start, end           int
 	twins                []*Param

@@ -62,8 +62,9 @@ func (a *App) document(m *Mod, p *Param) {
 	}
 	if t := e.Text[lang]; t.H != "" {
 		if t.L != "" {
-			p.Label = t.L
+			p.Label, p.named = t.L, true
 		}
+		p.langs = len(e.Text)
 		p.Help, p.Warn, p.Doc, p.Auto, p.Guess = t.H, t.W, lang, false, false
 	}
 	if p.Kind != "int" && p.Kind != "float" {
@@ -80,6 +81,7 @@ func (a *App) document(m *Mod, p *Param) {
 		}
 	}
 	p.Low, p.High = e.Low, e.High
+	p.ranged = e.Low != nil && e.High != nil || e.Min != nil && e.Max != nil
 	if e.Step > 0 {
 		p.Step = e.Step
 	}

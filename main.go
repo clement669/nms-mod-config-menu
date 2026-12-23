@@ -242,6 +242,13 @@ func main() {
 		if p := a.cur.params[q.ID]; p != nil && p.Doc != "" {
 			return map[string]any{}, openURL("https://translate.google.com/?op=translate&sl=" + p.Doc + "&tl=" + a.lang + "&text=" + neturl.QueryEscape(p.Help+"\n"+p.Warn))
 		}
+		if q.Name == "guide" {
+			f := "mod-authors.md"
+			if a.lang == "fr" {
+				f = "createurs-de-mods.md"
+			}
+			return map[string]any{}, openURL("https://github.com/clement669/nms-mod-config-menu/blob/main/docs/" + f)
+		}
 		if q.Name == "report" {
 			return map[string]any{}, openURL(a.report())
 		}

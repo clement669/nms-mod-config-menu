@@ -131,3 +131,129 @@ func TestGift(t *testing.T) {
 		t.Fatal(err, "reste un dossier")
 	}
 }
+
+func TestComments(t *testing.T) {
+	x := `<?xml version="1.0" encoding="utf-8"?>
+<!-- Mon mod.
+  @mod Jet
+  @author Moi
+  @about Fly higher. @about.fr Vole plus haut.
+  @setting JetpackMaxUpSpeed @label Climb @label.fr Montée
+    @info Higher is faster. @info.fr Plus haut, tu montes plus vite.
+    @warning.fr Écris-moi : moi@exemple.fr, ou @nexus 1234
+  @setting JetpackMaxUpSpeed @vanilla 30 @range 200..10 @step 5 @unit m/s
+  @preset Doux = x0.5
+  @preset Rocket = JetpackMaxUpSpeed 120, Mystere 9
+    @preset.fr Fusée @info Hold on.
+-->
+<Data template="GcPlayerGlobals">
+  <Property name="JetpackMaxUpSpeed" value="45.0" />
+  <Property name="Mystere" value="3" /> <!-- @label Mystery @info Who knows. @range 1..9 -->
+  <!-- @info Dessus. @range oups @steep 3 -->
+  <Property name="Autre" value="3" />
+</Data>`
+	a := fakeGame(t)
+	addMod(t, a, "Jet", map[string]string{"GCPLAYERGLOBALS.GLOBAL.EXML": x})
+	m := mod(t, a, "Jet")
+	p, q, r := m.Params[0], m.Params[1], m.Params[2]
+	if m.Author != "Moi" || m.Desc != "Vole plus haut." || m.Nexus != 1234 || p.Label != "Montée" || p.Help != "Plus haut, tu montes plus vite." || p.Game != "30" || *p.Low != 10 || *p.High != 200 || p.Step != 5 || p.Unit != "m/s" || p.Warn != "Écris-moi : moi@exemple.fr, ou" {
+		t.Fatalf("%+v\n%+v", m, p)
+	}
+	if q.Label != "Mystery" || q.Help != "Who knows." || q.Doc != "" && q.Doc != "en" || *q.High != 9 || r.Help != "Dessus." {
+		t.Fatalf("%+v\n%+v", q, r)
+	}
+	if len(m.Presets) != 2 || m.Presets[1].Name != "Fusée" || m.Presets[1].Info != "Hold on." || m.Presets[1].Values[q.ID] != "9" {
+		t.Fatalf("%+v", m.Presets)
+	}
+	t.Logf("%+v", m.Score)
+	if len(m.Score.Problems) != 2 || m.Score.Total <= 50 || m.Score.Total >= 100 {
+		t.Fatal(m.Score.Problems)
+	}
+}
+
+func TestOrdinaryScore(t *testing.T) {
+	a := fakeGame(t)
+	addMod(t, a, "Brut", map[string]string{"GCINCONNU.EXML": `<Data><Property name="Truc" value="4" /></Data>`})
+	addMod(t, a, "Modele", map[string]string{"MODELS/X.SCENE.MBIN": "xx"})
+	if s := mod(t, a, "Brut").Score; s == nil || s.Total != 50 {
+		t.Fatalf("%+v", s)
+	}
+	if s := mod(t, a, "Modele").Score; s != nil {
+		t.Fatalf("%+v", s)
+	}
+}
+
+func TestLuaNotes(t *testing.T) {
+	s := `-- @mod Lampes
+-- @author Moi
+-- @preset Fort = FORCE 9
+local x = "pas -- @info un commentaire"
+FORCE = 4 -- Mon mot. @info Plus haut, plus fort. @range 1..10
+--[[ @info Portée de la lampe.
+     @vanilla 20 ]]
+PORTEE = 30
+`
+	f := newManifest()
+	ps, _ := parseLua("x.lua", []byte(s))
+	if !f.gather([]byte(s), true) || f.Author != "Moi" || len(f.Presets) != 1 {
+		t.Fatalf("%+v", f)
+	}
+	f.attach([]byte(s), true, ps)
+	if len(ps) != 2 || f.at[ps[0]].Info[""] != "Plus haut, plus fort." || rawValue(f.at[ps[1]].Vanilla) != "20" || len(f.problems) != 0 {
+		t.Fatalf("%+v %v", f.at, f.problems)
+	}
+}
+
+func TestGuideComments(t *testing.T) {
+	for _, g := range []string{"mod-authors", "createurs-de-mods"} {
+		b, _ := os.ReadFile("docs/" + g + ".md")
+		x := regexp.MustCompile("(?s)```xml\r?\n(.*?)```").FindSubmatch(b)
+		l := regexp.MustCompile("(?s)```lua\r?\n(.*?)```").FindSubmatch(b)
+		a := fakeGame(t)
+		addMod(t, a, "Jet", map[string]string{"GCPLAYERGLOBALS.GLOBAL.EXML": string(x[1])})
+		m := mod(t, a, "Jet")
+		p := m.Params[0]
+		if m.Name != "Faster Jetpack" || p.Label != "Climb speed" || p.Warn == "" || p.Step != 5 || m.Presets[0].Values[p.ID] == "" || m.Score.Total != 95 || len(m.Score.Problems) != 0 {
+			t.Fatalf("%+v %+v %+v", m, p, m.Score)
+		}
+		f := newManifest()
+		ps, _ := parseLua("x.lua", l[1])
+		f.gather(l[1], true)
+		f.attach(l[1], true, ps)
+		if s := f.at[ps[0]]; f.Author != "You" || s.Step != 5 || *s.High != 200 || len(f.Presets) != 1 || len(f.problems) != 0 {
+			t.Fatalf("%+v %v", f, f.problems)
+		}
+	}
+}
+
+func TestGiftUpdate(t *testing.T) {
+	a := fakeGame(t)
+	if err := a.installGift(); err != nil {
+		t.Fatal(err)
+	}
+	m := mod(t, a, giftFolder)
+	if m.Score.Total != 100 || len(m.Score.Problems) != 0 || a.gift().Old {
+		t.Fatalf("%+v", m.Score)
+	}
+	// Une version plus ancienne, avec un réglage changé : la mise à jour le garde.
+	p := m.Params[len(m.Params)-1]
+	if _, err := a.save([]Change{{p.ID, "-7"}}); err != nil {
+		t.Fatal(err)
+	}
+	if a.gift().Old {
+		t.Fatal("changer une valeur ne rend pas le mod ancien")
+	}
+	old := filepath.Join(a.modsDir(), giftFolder, manifestName)
+	os.WriteFile(old, []byte("{}"), 0o644)
+	a.rescan()
+	if !a.gift().Old {
+		t.Fatal("ancienne version non vue")
+	}
+	if err := a.installGift(); err != nil {
+		t.Fatal(err)
+	}
+	m = mod(t, a, giftFolder)
+	if _, err := os.Stat(old); err == nil || a.gift().Old || m.Params[len(m.Params)-1].Value != "-7" {
+		t.Fatal("mise à jour")
+	}
+}

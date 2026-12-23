@@ -1,4 +1,137 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  This block talks to NMS Mod Config Menu. The game ignores it.
+  Guide: https://github.com/clement669/nms-mod-config-menu/blob/main/docs/mod-authors.md
+
+  @mod No Man's Bill
+  @author Clément Gagnot
+  @about Choose how much power each item in your base costs, from the biggest extractor to the smallest planter. Out of the box, the bill is cut in half.
+  @about.fr Choisis ce que chaque objet de ta base coûte en électricité, du plus gros extracteur à la petite jardinière. Au départ, la note est divisée par deux.
+  @about.es Elige cuánta energía cuesta cada objeto de tu base, del mayor extractor a la jardinera más pequeña. De entrada, la factura baja a la mitad.
+  @about.pt Escolha quanta energia cada objeto da sua base custa, do maior extrator ao menor vaso. De início, a conta cai pela metade.
+  @about.de Lege fest, wie viel Strom jedes Objekt deiner Basis kostet, vom größten Extraktor bis zum kleinsten Pflanzkasten. Zu Beginn ist die Rechnung halbiert.
+
+  @setting Rate
+    @label Power use
+    @label.fr Consommation
+    @label.es Consumo
+    @label.pt Consumo
+    @label.de Stromverbrauch
+    @info Power the object needs. The higher the number, the more it uses.
+    @info.fr Courant demandé par l'objet. Plus le nombre est grand, plus il consomme.
+    @info.es Energía que pide el objeto. Cuanto mayor es el número, más consume.
+    @info.pt Energia que o objeto pede. Quanto maior o número, mais consome.
+    @info.de Strombedarf des Objekts. Je höher die Zahl, desto mehr verbraucht es.
+    @warning Avoid 0: the object might stop reacting to switches.
+    @warning.fr Évite 0 : l'objet pourrait ne plus réagir aux interrupteurs.
+    @warning.es Evita 0: el objeto podría dejar de reaccionar a los interruptores.
+    @warning.pt Evite 0: o objeto pode parar de reagir aos interruptores.
+    @warning.de Vermeide 0: Das Objekt reagiert sonst vielleicht nicht mehr auf Schalter.
+    @unit kP
+
+  @setting DependentRate
+    @label Power use
+    @label.fr Consommation
+    @label.es Consumo
+    @label.pt Consumo
+    @label.de Stromverbrauch
+    @info Power the object needs. The higher the number, the more it uses.
+    @info.fr Courant demandé par l'objet. Plus le nombre est grand, plus il consomme.
+    @info.es Energía que pide el objeto. Cuanto mayor es el número, más consume.
+    @info.pt Energia que o objeto pede. Quanto maior o número, mais consome.
+    @info.de Strombedarf des Objekts. Je höher die Zahl, desto mehr verbraucht es.
+    @warning Avoid 0: the object might stop reacting to switches.
+    @warning.fr Évite 0 : l'objet pourrait ne plus réagir aux interrupteurs.
+    @warning.es Evita 0: el objeto podría dejar de reaccionar a los interruptores.
+    @warning.pt Evite 0: o objeto pode parar de reagir aos interruptores.
+    @warning.de Vermeide 0: Das Objekt reagiert sonst vielleicht nicht mehr auf Schalter.
+    @unit kP
+
+  Every value below is written as in the game: power use is negative.
+  @setting CARBONPLANTER/DependentRate   @vanilla -5   @range -15..-1  @step 1
+  @setting PLANTERMEGA/Rate              @vanilla -20  @range -60..-1  @step 5
+  @setting PLANTER/Rate                  @vanilla -5   @range -15..-1  @step 1
+  @setting TELEPORTER_F/Rate             @vanilla -20  @range -60..-1  @step 5
+  @setting TELEPORTER/Rate               @vanilla -20  @range -60..-1  @step 5
+  @setting U_MINIPORTAL/DependentRate    @vanilla -5   @range -15..-1  @step 1
+  @setting U_MINIPORTAL_CV/DependentRate @vanilla -5   @range -15..-1  @step 1
+  @setting DRESSING_TABLE/Rate           @vanilla -50  @range -150..-1 @step 5
+  @setting CREATURE_FARM/Rate            @vanilla -20  @range -60..-1  @step 5
+  @setting CREATURE_FEED/Rate            @vanilla -20  @range -60..-1  @step 5
+  @setting BASE_AQUARIUM/Rate            @vanilla -5   @range -15..-1  @step 1
+  @setting CUBEROOM/Rate                 @vanilla -5   @range -15..-1  @step 1
+  @setting CUBEROOMCURVED/Rate           @vanilla -5   @range -15..-1  @step 1
+  @setting CURVEDCUBEROOF/Rate           @vanilla -5   @range -15..-1  @step 1
+  @setting MAINROOM/Rate                 @vanilla -10  @range -30..-1  @step 1
+  @setting MAINROOMCUBE/Rate             @vanilla -10  @range -30..-1  @step 1
+  @setting BIOROOM/Rate                  @vanilla -50  @range -150..-1 @step 5
+  @setting MAINROOM_WATER/Rate           @vanilla -10  @range -30..-1  @step 1
+  @setting MAINROOMCUBE_W/Rate           @vanilla -30  @range -90..-1  @step 5
+  @setting BYTEBEAT/DependentRate        @vanilla -3   @range -9..-1   @step 1
+  @setting SET_BYTEBEAT/DependentRate    @vanilla -3   @range -9..-1   @step 1
+  @setting U_EXTRACTOR_S/DependentRate   @vanilla -50  @range -150..-1 @step 5
+  @setting U_GASEXTRACTOR/DependentRate  @vanilla -50  @range -150..-1 @step 5
+  @setting HEALTHSTATION/Rate            @vanilla -10  @range -30..-1  @step 1
+  @setting SHIELDSTATION/Rate            @vanilla -10  @range -30..-1  @step 1
+  @setting CONTAINER0/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER1/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER2/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER3/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER4/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER5/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER6/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER7/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER8/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting CONTAINER9/Rate               @vanilla -5   @range -15..-1  @step 1
+  @setting BUILDDOOR_WATER/Rate          @vanilla -2   @range -6..-1   @step 1
+  @setting FRE_ROOM_EXTR/DependentRate   @vanilla -50  @range -150..-1 @step 5
+  @setting B_WALL_PLAN0/Rate             @vanilla -20  @range -60..-1  @step 5
+  @setting B_WALL_CANT0/Rate             @vanilla -20  @range -60..-1  @step 5
+
+  @preset On the House = x0.1
+    @preset.fr Facture offerte
+    @preset.es Invita la casa
+    @preset.pt Por conta da casa
+    @preset.de Geht aufs Haus
+    @info Next to nothing: a tenth of the game's power use.
+    @info.fr Presque rien à payer : un dixième de la consommation du jeu.
+    @info.es Casi gratis: una décima parte del consumo del juego.
+    @info.pt Quase de graça: um décimo do consumo do jogo.
+    @info.de Fast umsonst: ein Zehntel des Verbrauchs im Spiel.
+
+  @preset Off-Peak = x0.5
+    @preset.fr Heures creuses
+    @preset.es Horas valle
+    @preset.pt Fora de pico
+    @preset.de Nachttarif
+    @info Half the game's power use. This is the mod's starting point.
+    @info.fr La moitié de la consommation du jeu. C'est le réglage de départ du mod.
+    @info.es La mitad del consumo del juego. Es el punto de partida del mod.
+    @info.pt Metade do consumo do jogo. É o ponto de partida do mod.
+    @info.de Halber Verbrauch des Spiels. So startet die Mod.
+
+  @preset Full Price = vanilla
+    @preset.fr Plein tarif
+    @preset.es Tarifa completa
+    @preset.pt Tarifa cheia
+    @preset.de Voller Tarif
+    @info The game's own values, no discount.
+    @info.fr Les valeurs du jeu, sans rabais.
+    @info.es Los valores del juego, sin descuento.
+    @info.pt Os valores do jogo, sem desconto.
+    @info.de Die Werte des Spiels, ohne Rabatt.
+
+  @preset Peak Hours = x2
+    @preset.fr Heures de pointe
+    @preset.es Hora punta
+    @preset.pt Horário de pico
+    @preset.de Spitzenlast
+    @info Twice the game's use. Bring batteries, and courage.
+    @info.fr Le double du jeu. Prévois des batteries, et du courage.
+    @info.es El doble que en el juego. Trae baterías, y valor.
+    @info.pt O dobro do jogo. Leve baterias, e coragem.
+    @info.de Doppelt so viel wie im Spiel. Bring Batterien mit, und Mut.
+-->
 <Data template="cGcBaseBuildingTable">
   <Property name="Objects">
     <Property name="Objects" value="GcBaseBuildingEntry" _id="CARBONPLANTER">

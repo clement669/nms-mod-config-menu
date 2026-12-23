@@ -52,14 +52,25 @@ Le plus simple est le bouton **Documenter ce mod** dans l'outil : il ouvre le fo
 
 ## Tu crées des mods ?
 
-La plupart des mods marchent sans effort de ta part. Pour donner au tien la meilleure page :
+Le tien marche sans doute déjà. Pour le rendre pleinement compatible, laisse ses fichiers parler à l'outil : écris quelques mots-clés dans un commentaire, en haut de ton fichier `.EXML` ou dans ton script AMUMSS.
 
-- **Partage des fichiers `.EXML`**, avec seulement les valeurs que tu changes. Les `.pak` et les `.MBIN` ne sont pas lisibles.
-- **Garde le même nom de dossier** d'une version à l'autre, pour que les joueurs conservent leurs réglages.
-- **Dans un script**, mets les valeurs à régler en haut, chacune avec un commentaire comme `-- original: 30`.
-- **Ajoute un fichier `nms-mod-config.json`** si tu veux aller plus loin : tes propres explications et avertissements, des curseurs, des préréglages, le pas des boutons + et − pour chaque réglage, et ton nom sur la page.
+```xml
+<!--
+  @author You
+  @about Fly higher, for longer.
+  @setting JetpackMaxUpSpeed
+    @label Climb speed
+    @info Higher makes you climb faster.
+    @range 10..200
+    @step 5
+-->
+```
 
-Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** décrit chaque champ, avec un exemple à copier.
+L'outil en fait une page avec tes explications, tes avertissements, des curseurs, des préréglages et ton nom. Tout est facultatif, et le jeu n'en tient pas compte.
+
+**Regarde l'éclair** à côté du nom de ton mod. Il part de 50 % pour un mod ordinaire et se remplit à chaque ajout. À 100 %, il crépite. Clique dessus pour voir ce qui manque.
+
+Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous les mots-clés, avec des exemples à copier.
 
 ## Bon à savoir
 

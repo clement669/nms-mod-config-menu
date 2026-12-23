@@ -52,14 +52,25 @@ The easiest way is the **Document this mod** button in the tool: it opens the fo
 
 ## Do you make mods?
 
-Most mods work without any effort on your part. To give yours the best page:
+Yours probably works already. To make it fully compatible, let its files talk to the tool: write a few keywords in a comment, at the top of your `.EXML` file or in your AMUMSS script.
 
-- **Share `.EXML` files**, with only the values you change. `.pak` and `.MBIN` files can't be read.
-- **Keep the same folder name** between versions, so players keep their settings.
-- **In a script**, put the values to adjust at the top, each with a comment such as `-- original: 30`.
-- **Add an `nms-mod-config.json` file** if you want to go further: your own explanations and warnings, sliders, presets, the step of the + and − buttons for each setting, and your name on the page.
+```xml
+<!--
+  @author You
+  @about Fly higher, for longer.
+  @setting JetpackMaxUpSpeed
+    @label Climb speed
+    @info Higher makes you climb faster.
+    @range 10..200
+    @step 5
+-->
+```
 
-The **[guide for mod authors](docs/mod-authors.md)** has every field and an example to copy.
+The tool turns them into a page with your explanations, warnings, sliders, presets and name. Everything is optional, and the game ignores it.
+
+**Watch the bolt** beside your mod's name. It starts at 50% for an ordinary mod and fills up with each thing you add. At 100%, it's supercharged. Click it to see what's missing.
+
+The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with examples to copy.
 
 ## Good to know
 

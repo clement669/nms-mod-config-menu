@@ -22,6 +22,8 @@ import (
 
 const manifestName = "nms-mod-config.json"
 
+type jsonRaw = json.RawMessage
+
 // Text est une phrase seule, ou une phrase par langue.
 type Text map[string]string
 
@@ -56,7 +58,7 @@ type Setting struct {
 	Unit                 string
 	Step                 float64
 	Min, Max, Low, High  *float64
-	Vanilla              *json.RawMessage
+	Vanilla              *jsonRaw
 	Advanced             *bool
 }
 
@@ -64,7 +66,7 @@ type Preset struct {
 	ID         string
 	Name, Info Text
 	Factor     *float64
-	Values     map[string]json.RawMessage
+	Values     map[string]jsonRaw
 }
 
 type Manifest struct {
@@ -74,7 +76,10 @@ type Manifest struct {
 	Nexus             int
 	Groups            map[string]Text
 	Settings          map[string]Setting
-	Presets           []Preset
+	Presets           []*Preset
+
+	at       map[*Param]Setting // ce qui est écrit à côté d'une valeur
+	problems []string           // ce que l'outil n'a pas compris
 }
 
 // PresetCard est un préréglage prêt à l'emploi pour l'interface.
@@ -86,7 +91,7 @@ type PresetCard struct {
 }
 
 func parseManifest(b []byte) (*Manifest, error) {
-	m := &Manifest{}
+	m := newManifest()
 	b = bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")) // marque ajoutée par certains éditeurs
 	if err := json.Unmarshal(b, m); err != nil {
 		var s *json.SyntaxError
@@ -99,13 +104,53 @@ func parseManifest(b []byte) (*Manifest, error) {
 	if m.Format != 1 {
 		return nil, errors.New(`"format" must be 1`)
 	}
+	if m.Groups == nil {
+		m.Groups = map[string]Text{}
+	}
+	if m.Settings == nil {
+		m.Settings = map[string]Setting{}
+	}
+	m.Presets = slices.DeleteFunc(m.Presets, func(p *Preset) bool { return p == nil })
 	return m, nil
+}
+
+// under complète le fichier à part avec les commentaires du mod ; le fichier l'emporte.
+func (f *Manifest) under(c *Manifest) {
+	if len(f.Name) == 0 {
+		f.Name = c.Name
+	}
+	if len(f.Description) == 0 {
+		f.Description = c.Description
+	}
+	if f.Author == "" {
+		f.Author = c.Author
+	}
+	if f.Nexus == 0 {
+		f.Nexus = c.Nexus
+	}
+	if len(f.Presets) == 0 {
+		f.Presets = c.Presets
+	}
+	for k, v := range c.Groups {
+		if _, ok := f.Groups[k]; !ok {
+			f.Groups[k] = v
+		}
+	}
+	for k, v := range c.Settings {
+		if _, ok := f.Settings[k]; !ok {
+			f.Settings[k] = v
+		}
+	}
+	f.problems = append(f.problems, c.problems...)
 }
 
 // pick garde les réglages que l'auteur a listés, puis trie le reste comme d'habitude.
 func (f *Manifest) pick(ps []*Param, d *dict) ([]*Param, int) {
 	listed, rest := map[*Param]bool{}, []*Param{}
 	for _, p := range ps {
+		if _, ok := f.at[p]; ok {
+			listed[p] = true
+		}
 		for _, n := range names(p) {
 			if _, ok := f.Settings[n]; ok && len(listed) < maxListed {
 				listed[p] = true
@@ -187,7 +232,7 @@ func names(p *Param) []string {
 	return r
 }
 
-func rawValue(r *json.RawMessage) string {
+func rawValue(r *jsonRaw) string {
 	if r == nil {
 		return ""
 	}
@@ -199,13 +244,16 @@ func (a *App) enrich(m *Mod, f *Manifest) {
 		m.Name = s
 	}
 	if s, _ := f.Description.in(a.lang, 500); s != "" {
-		m.Desc = s
+		m.Desc, m.told = s, true
 	}
-	m.Author, _ = Text{"": f.Author}.in("", 60)
+	if s, _ := (Text{"": f.Author}).in("", 60); s != "" {
+		m.Author = s
+	}
 	if m.Nexus == 0 && f.Nexus > 0 && f.Nexus < 1e6 {
 		m.Nexus = f.Nexus
 	}
 	m.Rich = true
+	used := map[string]bool{}
 	for _, p := range m.Params {
 		if t := f.Groups[p.rawGroup]; t != nil {
 			if s, _ := t.in(a.lang, 60); s != "" {
@@ -213,50 +261,75 @@ func (a *App) enrich(m *Mod, f *Manifest) {
 			}
 		}
 		for _, n := range names(p) {
-			s, ok := f.Settings[n]
-			if !ok {
-				continue
-			}
-			if t, l := s.Info.in(a.lang, 600); t != "" {
-				p.Help, p.Warn, p.Auto, p.Guess, p.Doc = t, "", false, false, ""
-				if l != "" && l != a.lang {
-					p.Doc = l
-				}
-			}
-			if t, _ := s.Label.in(a.lang, 60); t != "" {
-				p.Label = t
-			}
-			if t, _ := s.Warning.in(a.lang, 400); t != "" {
-				p.Warn = t
-			}
-			if s.Unit != "" && len(s.Unit) < 9 {
-				p.Unit = s.Unit
-			}
-			if s.Advanced != nil {
-				p.Advanced = *s.Advanced
-			}
-			if s.Step > 0 {
-				p.Step = s.Step
-			}
-			if v := rawValue(s.Vanilla); v != "" && len(v) < 40 {
-				p.Game, p.GameBy = v, false
-			}
-			if v, err := strconv.ParseFloat(p.Value, 64); err == nil {
-				if s.Min != nil && v >= *s.Min {
-					p.Min = s.Min
-				}
-				if s.Max != nil && v <= *s.Max {
-					p.Max = s.Max
-				}
-			}
-			if s.Low != nil {
-				p.Low = s.Low
-			}
-			if s.High != nil {
-				p.High = s.High
+			if s, ok := f.Settings[n]; ok {
+				used[n] = true
+				a.apply(p, s)
 			}
 		}
+		for _, t := range p.twins {
+			for _, n := range names(t) {
+				if s, ok := f.Settings[n]; ok && !used[n] {
+					used[n] = true
+					a.apply(p, s)
+				}
+			}
+			if s, ok := f.at[t]; ok {
+				a.apply(p, s)
+			}
+		}
+		if s, ok := f.at[p]; ok {
+			a.apply(p, s)
+		}
 	}
+	for n := range f.Settings {
+		if !used[n] {
+			f.problem("pb_set", n)
+		}
+	}
+	slices.Sort(f.problems)
+}
+
+func (a *App) apply(p *Param, s Setting) {
+	if t, l := s.Info.in(a.lang, 600); t != "" {
+		p.Help, p.Warn, p.Auto, p.Guess, p.Doc = t, "", false, false, ""
+		p.langs = max(p.langs, len(s.Info))
+		if l != "" && l != a.lang {
+			p.Doc = l
+		}
+	}
+	if t, _ := s.Label.in(a.lang, 60); t != "" {
+		p.Label, p.named = t, true
+	}
+	if t, _ := s.Warning.in(a.lang, 400); t != "" {
+		p.Warn = t
+	}
+	if s.Unit != "" && len(s.Unit) < 9 {
+		p.Unit = s.Unit
+	}
+	if s.Advanced != nil {
+		p.Advanced = *s.Advanced
+	}
+	if s.Step > 0 {
+		p.Step = s.Step
+	}
+	if v := rawValue(s.Vanilla); v != "" && len(v) < 40 {
+		p.Game, p.GameBy = v, false
+	}
+	if v, err := strconv.ParseFloat(p.Value, 64); err == nil {
+		if s.Min != nil && v >= *s.Min {
+			p.Min = s.Min
+		}
+		if s.Max != nil && v <= *s.Max {
+			p.Max = s.Max
+		}
+	}
+	if s.Low != nil {
+		p.Low = s.Low
+	}
+	if s.High != nil {
+		p.High = s.High
+	}
+	p.ranged = p.ranged || s.Low != nil && s.High != nil && *s.Low < *s.High || s.Min != nil && s.Max != nil && *s.Min < *s.Max
 }
 
 // presets calcule les valeurs de chaque préréglage. À appeler une fois les
@@ -377,7 +450,27 @@ var giftFS embed.FS
 const giftFolder = "No Mans Bill"
 const giftBefore = "Demi-Consommation" // son premier nom
 
+const giftTable = "METADATA/REALITY/TABLES/BASEBUILDINGOBJECTSTABLE.EXML"
+
+func giftFile() []byte { b, _ := giftFS.ReadFile("cadeau/" + giftTable); return b }
+
+var valueRe = regexp.MustCompile(`value="[^"]*"`)
+
+// giftOld dit si la version installée diffère de celle de l'outil, valeurs mises à part.
+func (a *App) giftOld() bool {
+	d := filepath.Join(a.modsDir(), giftFolder)
+	if _, err := os.Stat(filepath.Join(d, manifestName)); err == nil {
+		return true
+	}
+	b, err := os.ReadFile(filepath.Join(d, filepath.FromSlash(giftTable)))
+	plain := func(b []byte) string {
+		return strings.ReplaceAll(string(valueRe.ReplaceAll(b, nil)), "\r", "")
+	}
+	return err == nil && plain(b) != plain(giftFile())
+}
+
 type Gift struct {
+	Old       bool     `json:"old"`
 	Name      string   `json:"name"`
 	Desc      string   `json:"desc"`
 	Installed bool     `json:"installed"`
@@ -387,11 +480,12 @@ type Gift struct {
 }
 
 func (a *App) gift() Gift {
-	b, _ := giftFS.ReadFile("cadeau/" + manifestName)
-	f, _ := parseManifest(b)
+	f := newManifest()
+	f.gather(giftFile(), false)
 	g := Gift{Installed: isDir(filepath.Join(a.modsDir(), giftFolder)), Hidden: a.cfg.NoGift, Folder: giftFolder}
 	g.Name, _ = f.Name.in(a.lang, 60)
 	g.Desc, _ = f.Description.in(a.lang, 500)
+	g.Old = g.Installed && a.giftOld()
 	for _, p := range f.Presets {
 		n, _ := p.Name.in(a.lang, 40)
 		i, _ := p.Info.in(a.lang, 200)
@@ -413,22 +507,49 @@ func (a *App) installGift() error {
 		return nil
 	})
 	// Le mod de départ portait un autre nom : on le remplace en gardant ses réglages.
-	old := filepath.Join(a.modsDir(), giftBefore)
-	filepath.WalkDir(old, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && d.Type().IsRegular() {
-			files[p] = nil
+	// Les fichiers d'une version précédente disparaissent de la même façon.
+	before := filepath.Join(a.modsDir(), giftBefore)
+	for _, old := range []string{before, dir} {
+		filepath.WalkDir(old, func(p string, d fs.DirEntry, err error) error {
+			if err == nil && d.Type().IsRegular() && files[p] == nil {
+				files[p] = nil
+			}
+			return nil
+		})
+	}
+	keep := map[string]string{}
+	if a.cur != nil {
+		for _, f := range []string{giftBefore, giftFolder} {
+			for _, m := range a.cur.Mods {
+				for _, p := range m.Params {
+					if m.Folder == f && !sameValue(p.Value, p.Orig) {
+						keep[p.key] = p.Value
+					}
+				}
+			}
 		}
-		return nil
-	})
+	}
+	// Si l'ancien dossier a déjà été effacé à la main, ses choix gardés servent encore.
+	for k, v := range a.want[giftBefore] {
+		if keep[k] == "" && !isDir(before) {
+			keep[k] = v
+		}
+	}
 	name := a.gift().Name
 	if err := a.commit(name, []string{T("bk_add", "m", name)}, files); err != nil {
 		return err
 	}
-	if w := a.want[giftBefore]; w != nil {
-		a.want[giftFolder] = w
-		delete(a.want, giftBefore)
-		a.rescan()
-		if _, _, err := a.reapply(false); err != nil {
+	delete(a.want, giftBefore)
+	var ch []Change
+	for _, m := range a.rescan().Mods {
+		for _, p := range m.Params {
+			if v := keep[p.key]; m.Folder == giftFolder && v != "" && !sameValue(v, p.Value) {
+				ch = append(ch, Change{p.ID, v})
+			}
+		}
+	}
+	if len(ch) > 0 {
+		if _, err := a.save(ch); err != nil {
 			return err
 		}
 	}

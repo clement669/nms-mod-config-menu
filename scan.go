@@ -28,6 +28,7 @@ type Mod struct {
 	Rich     bool         `json:"rich"`          // livre un fichier pour l'outil
 	Bad      string       `json:"bad,omitempty"` // pourquoi ce fichier est illisible
 	Gift     bool         `json:"gift"`
+	Score    *Score       `json:"score,omitempty"`
 	Presets  []PresetCard `json:"presets,omitempty"`
 	Files    int          `json:"files"`
 	Lost     int          `json:"lost"`    // réglages à remettre
@@ -39,6 +40,7 @@ type Mod struct {
 	dir      string
 	replaces []string
 	file     *Manifest
+	told     bool // la description vient du mod lui-même
 }
 
 // Card est ce que l'interface montre d'un profil.
@@ -151,6 +153,7 @@ func (a *App) scan() *State {
 		if m.file != nil {
 			a.presets(m, m.file)
 		}
+		m.Score = m.score()
 	}
 	sort.SliceStable(s.Mods, func(i, j int) bool { return strings.ToLower(s.Mods[i].Name) < strings.ToLower(s.Mods[j].Name) })
 	a.saveState()
@@ -187,14 +190,28 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 			m.Name, m.Desc = v, a.d.Descs[k]
 		}
 	}
+	said, any := newManifest(), false
 	filepath.WalkDir(m.dir, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() && scripts[strings.ToLower(d.Name())] != "" {
-			m.Script = scripts[strings.ToLower(d.Name())]
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		n := strings.ToLower(d.Name())
+		if scripts[n] != "" {
+			m.Script = scripts[n]
+		} else if e := filepath.Ext(n); !m.Tool && (e == ".exml" || e == ".lua") {
+			any = said.gather(readSmall(p), e == ".lua") || any
 		}
 		return nil
 	})
 	if !m.Tool {
-		m.file, m.Bad = a.manifest(m)
+		if m.Script != "" {
+			any = said.gather(readSmall(m.Script), true) || any
+		}
+		if m.file, m.Bad = a.manifest(m); m.file != nil {
+			m.file.under(said)
+		} else if any {
+			m.file = said
+		}
 	}
 	var exml []*Param
 	filepath.WalkDir(m.dir, func(p string, d fs.DirEntry, err error) error {
@@ -220,6 +237,7 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 			if m.file != nil {
 				// L'auteur a listé ses réglages : ils passent quoi qu'il arrive.
 				ps, _ = parseTree(p, b)
+				m.file.attach(b, false, ps)
 				ps, c = m.file.pick(ps, &a.d)
 			} else {
 				if ps == nil {
@@ -241,8 +259,20 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 	if m.Script != "" {
 		if b, err := os.ReadFile(m.Script); err == nil {
 			ps, desc := parseLua(m.Script, b)
+			if desc != "" {
+				m.told = true
+			}
 			if m.Desc == "" {
 				m.Desc = desc
+			}
+			if x := authorRe.FindSubmatch(b); x != nil {
+				m.Author, _ = Text{"": string(x[1])}.in("", 60)
+			}
+			if m.file != nil {
+				m.file.attach(b, true, ps)
+				for _, p := range ps { // les balises ne sont pas une note pour le joueur
+					_, p.Comment, _ = tagsOf(p.Comment)
+				}
 			}
 			h := sum(b)
 			for _, p := range ps {
@@ -291,3 +321,5 @@ func (a *App) relOf(m *Mod, p *Param) string {
 func unxml(s string) string {
 	return strings.NewReplacer("&lt;", "<", "&gt;", ">", "&quot;", `"`, "&apos;", "'", "&amp;", "&").Replace(s)
 }
+
+var authorRe = regexp.MustCompile(`(?m)^[^\n-]*MOD_AUTHOR"?\]?\s*=\s*"([^"\n]+)"`)

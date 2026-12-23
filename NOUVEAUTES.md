@@ -1,5 +1,21 @@
 # Nouveautés
 
+## 1.8.0
+
+### English
+
+- Mods can now talk to the tool through simple comments in their own files: explanations, warnings, ranges, steps, presets, translations. The author guide lists every keyword.
+- A bolt beside a mod's name shows how much it tells the tool. Hover to see its score, click for the details. At 100%, it's supercharged.
+- No Man's Bill now does everything with a single comment. If you already have it, its page offers the update and keeps your settings.
+- The author's name is shown for AMUMSS mods that give it.
+
+### Français
+
+- Les mods peuvent maintenant parler à l'outil par de simples commentaires dans leurs fichiers : explications, avertissements, plages, pas, préréglages, traductions. Le guide des auteurs donne tous les mots-clés.
+- Un éclair à côté du nom d'un mod montre ce qu'il raconte à l'outil. Survole-le pour voir son score, clique pour le détail. À 100 %, il crépite.
+- No Man's Bill fait maintenant tout avec un seul commentaire. Si tu l'as déjà, sa page propose la mise à jour et garde tes réglages.
+- Le nom de l'auteur s'affiche pour les mods AMUMSS qui le donnent.
+
 ## 1.7.1
 
 ### English
