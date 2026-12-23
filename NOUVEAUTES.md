@@ -1,5 +1,27 @@
 # Nouveautés
 
+## 1.6.0
+
+### English
+
+- Profiles: keep several sets of settings and mods, each with its own colour. Switch from the top bar, with Ctrl + its number, or open the list with Ctrl + P. You can export a profile and share it.
+- Clearer explanations: the effect and the warnings are now separate, and the bubble only appears once you point at a setting. More than 30 of the game's own settings are explained, and the others say what happens when you raise or lower them.
+- A button opens the mod's Nexus Mods page.
+- Anyone can document a mod. Once accepted, explanations reach every player without a new version of the tool.
+- New Help page: find the mod that makes the game crash, or report a problem.
+- The tool tells you when the game has been updated.
+- Fixed: the Windows pointer came back over some titles.
+
+### Français
+
+- Profils : garde plusieurs ensembles de réglages et de mods, chacun avec sa couleur. Change depuis la barre du haut, avec Ctrl + son numéro, ou ouvre la liste avec Ctrl + P. Un profil peut s'exporter et se partager.
+- Explications plus claires : l'effet et les points de vigilance sont séparés, et la bulle n'apparaît qu'au survol. Plus de 30 réglages du jeu lui-même sont expliqués, et les autres disent ce qui se passe quand on monte ou baisse la valeur.
+- Un bouton ouvre la page Nexus Mods du mod.
+- Chacun peut documenter un mod. Une fois acceptées, les explications arrivent chez tous les joueurs sans nouvelle version de l'outil.
+- Nouvelle page Aide : trouver le mod qui fait planter le jeu, ou signaler un problème.
+- L'outil te prévient quand le jeu a été mis à jour.
+- Corrigé : le pointeur de Windows revenait sur certains titres.
+
 ## 1.5.0
 
 ### English

@@ -1,0 +1,63 @@
+name: Document a mod / Documenter un mod
+description: Explain the settings of a mod so every player sees it in the tool. / Expliquer les réglages d'un mod pour tous les joueurs.
+title: "[Mod] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thank you!** Mod authors and players are both welcome. Tip: the **Document this mod** button in the tool opens this form with the table already filled in.
+        **Merci !** Auteurs et joueurs sont les bienvenus. Astuce : le bouton **Documenter ce mod** de l'outil ouvre ce formulaire avec le tableau déjà prêt.
+  - type: input
+    id: mod
+    attributes:
+      label: Mod name
+      description: Nom du mod
+    validations: { required: true }
+  - type: input
+    id: nexus
+    attributes:
+      label: Nexus Mods number
+      description: "The number at the end of the page address, such as 1214. / Le numéro à la fin de l'adresse de la page."
+      placeholder: "1214"
+  - type: input
+    id: folder
+    attributes:
+      label: Folder name
+      description: "Its folder in GAMEDATA/MODS. Needed if there is no Nexus number. / Son dossier dans GAMEDATA/MODS, utile sans numéro Nexus."
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the explanations
+      description: Langue des explications ci-dessous
+      options: [English, Français, Español, Português (Brasil), Deutsch]
+    validations: { required: true }
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: |
+        One line per setting. **Setting** is the exact technical name. Leave a cell empty if you don't know. / Une ligne par réglage. **Setting** est le nom technique exact. Laisse une case vide si tu ne sais pas.
+        - **What it does**: say what changes in the game when the value goes up or down. / Dis ce qui change en jeu quand la valeur monte ou baisse.
+        - **Min / Max**: hard limits, the tool refuses anything beyond. / Bornes absolues, l'outil refuse d'aller au-delà.
+        - **Recommended min / max**: players can go past them at their own risk. / Bornes conseillées, dépassables aux risques du joueur.
+      value: |
+        | Setting | Name shown | What it does | Warning | Default | Min | Max | Recommended min | Recommended max |
+        |---|---|---|---|---|---|---|---|---|
+        | ExampleSetting | Example | Higher is faster, lower is slower. | | 1 | 0 | 10 | 0.5 | 3 |
+    validations: { required: true }
+  - type: textarea
+    id: translations
+    attributes:
+      label: Translations (optional)
+      description: |
+        Only if you want to. Language: en, fr, es, pt or de. / Seulement si tu en as envie. Langue : en, fr, es, pt ou de.
+      value: |
+        | Setting | Language | Name shown | What it does | Warning |
+        |---|---|---|---|---|
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Permission
+      options:
+        - label: I wrote these texts and agree to their use in the tool. / J'ai écrit ces textes et j'accepte leur utilisation dans l'outil.
+          required: true

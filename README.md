@@ -12,6 +12,8 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 - **Finds your mods by itself.** Open it and your installed mods are listed, with the ones you can adjust at the top.
 - **Explains the settings.** Point at one to read what it does, its original value and, when known, the value without mods. If the tool is only guessing from a setting's name, it says so.
+- **Has profiles.** Keep one set of settings for solo and another for multiplayer, each with its own colour, and switch in a second.
+- **Finds the troublemaker.** If the game crashes, the Help page narrows down which mod is behind it.
 - **Turns mods on and off** with a switch, without deleting anything.
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
 - **Keeps your settings** when a mod is updated. If an update resets them, one click puts them back.
@@ -36,8 +38,16 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Your saves are never touched.** The tool only changes mod files and the game's list of enabled mods.
 - **It won't save while the game is running**, so it can't get in its way.
 - **It checks every value** and refuses one that doesn't make sense.
-- **Nothing about you is sent anywhere.** It only goes online to check for updates on GitHub.
+- **Nothing about you is sent anywhere.** It only goes online to check GitHub for updates and new explanations.
 - **To remove it**, delete the file. Its backups are in `%LOCALAPPDATA%\NMSModConfig`, which you can delete too.
+
+## Help explain a mod
+
+[![Document a mod](https://img.shields.io/badge/Document_a_mod-1d7f78?style=for-the-badge)](https://github.com/clement669/nms-mod-config-menu/issues/new?template=document-a-mod.yml)
+
+Are you a mod author, or do you know a mod well? Fill in a table with its settings: what each one does, its default value, its hard limits and its recommended range. You can add translations if you like. No code needed, just a GitHub account.
+
+The easiest way is the **Document this mod** button in the tool: it opens the form with the settings already listed. Each proposal is reviewed before it reaches other players.
 
 ## Good to know
 
@@ -46,6 +56,10 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - Mods delivered as `.pak` or `.MBIN` files can't be read, so their settings don't appear.
 - With AMUMSS, all your active scripts are rebuilt each time, which can take a few minutes. Nothing goes into the game until you confirm.
 - The tool is young. If a mod is shown wrongly, or an explanation is off, [tell us here](https://github.com/clement669/nms-mod-config-menu/issues).
+
+## Licence
+
+© 2026 Clément Gagnot. You can use the tool freely for any noncommercial purpose, under the [PolyForm Strict License 1.0.0](LICENSE.md). Want to reuse the code, change it or share it elsewhere? [Ask me first](https://github.com/clement669/nms-mod-config-menu/issues): I'm open to it, as long as I'm credited and it stays noncommercial.
 
 ---
 

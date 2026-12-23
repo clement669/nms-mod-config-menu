@@ -25,13 +25,13 @@
   "save": "Speichern",
   "guess_auto": "Automatische Erklärung anhand des Namens.",
   "guess_inf": "Vermutung: Diese Einstellung ist nicht dokumentiert.",
-  "at_start": "Anfangswert",
+  "at_start": "Wert der Mod",
   "no_mod": "Ohne Mods",
   "range": "Bereich",
   "range_v": "{a} bis {b}",
   "tech_name": "Technischer Name",
   "author_note": "Hinweis des Autors",
-  "reset": "Anfangswert wiederherstellen",
+  "reset": "Wert der Mod wiederherstellen",
   "nset_one": "{n} Einstellung",
   "nset_other": "{n} Einstellungen",
   "enable_x": "{m} aktivieren",
@@ -194,7 +194,78 @@
   "keep_off": "Nicht mehr behalten",
   "look_h": "Darstellung",
   "cursor_l": "Mauszeiger des Tools",
-  "cursor_p": "Schalte ihn aus, um den Windows-Zeiger zu verwenden."
+  "cursor_p": "Schalte ihn aus, um den Windows-Zeiger zu verwenden.",
+  "guess_speed": "Tempo von: {w}. Höher heißt schneller, niedriger langsamer.",
+  "guess_time": "Dauer von: {w}. Höher heißt länger, niedriger kürzer.",
+  "guess_dist": "Abstand oder Größe von: {w}. Höher heißt weiter oder größer.",
+  "guess_chance": "Häufigkeit von: {w}. Höher heißt öfter, niedriger seltener.",
+  "guess_cost": "Preis oder Kosten von: {w}. Höher heißt teurer.",
+  "guess_mult": "Faktor für: {w}. Meist ändert 1 nichts, 2 verdoppelt und 0,5 halbiert die Wirkung.",
+  "guess_max": "Obergrenze von: {w}. Höher erlaubt mehr.",
+  "guess_dmg": "Schaden von: {w}. Höher heißt härtere Treffer.",
+  "no_mod_by": "Ohne Mods, laut Autor",
+  "by_author": "Hinweis des Mod-Autors",
+  "nexus": "Nexus-Mods-Seite",
+  "nexus_find": "Auf Nexus Mods suchen",
+  "suggest": "Diese Mod dokumentieren",
+  "pf_first": "Hauptprofil",
+  "pf_menu": "Profil: {n}",
+  "pf_new": "Neues Profil",
+  "pf_from_cur": "Aus aktuellen Einstellungen",
+  "pf_from_def": "Aus Standardeinstellungen",
+  "pf_manage": "Profile verwalten",
+  "pf_h": "Profile",
+  "pf_p": "Ein Profil merkt sich deine Einstellungen und die aktiven Mods. Wechsle mit Strg + Nummer oder öffne die Liste mit Strg + P.",
+  "pf_name": "Name",
+  "pf_color": "Farbe der Oberfläche",
+  "pf_active": "Aktiv",
+  "pf_use": "Verwenden",
+  "pf_del": "Löschen",
+  "pf_del_sure": "Endgültig löschen",
+  "pf_export": "Exportieren",
+  "pf_import": "Profil importieren",
+  "pf_on": "Profil „{n}“ ist aktiv.",
+  "pf_created": "Profil „{n}“ erstellt.",
+  "pf_imported": "Profil „{n}“ hinzugefügt. Es ändert nichts, bis du es verwendest.",
+  "pf_pending": "Speichere oder verwirf deine Änderungen, bevor du das Profil wechselst.",
+  "pf_bad": "Diese Datei ist kein Profil dieses Tools.",
+  "pf_full": "Du hast schon 20 Profile. Lösche zuerst eins.",
+  "pf_c1": "Smaragd",
+  "pf_c2": "Tiefsee",
+  "pf_c3": "Orchidee",
+  "pf_c4": "Kupfer",
+  "pf_c5": "Moos",
+  "pf_c6": "Schiefer",
+  "bk_profile": "Profil {n}",
+  "bk_enabled": "{m}: an",
+  "bk_disabled": "{m}: aus",
+  "help_nav": "Hilfe",
+  "dg_h": "Probleme mit dem Spiel?",
+  "dg_p": "Wenn das Spiel abstürzt oder spinnt, findet das Tool die schuldige Mod. Es schaltet einen Teil ab, du startest das Spiel und sagst, was passiert. Am Ende sind deine Mods wieder da.",
+  "dg_start": "Schuldige Mod suchen",
+  "dg_step": "Test {n}, höchstens noch {l}",
+  "dg_first": "Alle Mods sind aus. Starte das Spiel und prüfe, ob das Problem noch da ist.",
+  "dg_some": "Diese Mods sind für diesen Test an. Starte das Spiel und achte auf das Problem.",
+  "dg_yes": "Das Problem ist da",
+  "dg_no": "Alles gut",
+  "dg_stop": "Beenden und Mods wiederherstellen",
+  "dg_found": "{m} ist wohl die Ursache",
+  "dg_found_p": "Das Problem tritt auf, wenn sie an ist. Sieh auf ihrer Nexus-Mods-Seite nach einem Update.",
+  "dg_keep_off": "Diese Mod aus lassen",
+  "dg_keep_on": "Trotzdem alles einschalten",
+  "dg_clean": "Deine Mods sind nicht schuld",
+  "dg_clean_p": "Das Problem ist auch ohne Mods da. Überprüfe die Spieldateien in Steam oder GOG.",
+  "dg_few": "Mindestens eine Mod muss an sein.",
+  "dg_back": "Deine Mods sind wieder da.",
+  "dg_title": "Diagnose",
+  "gm_new": "Das Spiel wurde aktualisiert. Manche Mods laufen vielleicht erst wieder, wenn ihre Autoren sie anpassen.",
+  "rp_h": "Problem melden",
+  "rp_p": "Öffnet ein GitHub-Formular mit den Versionen von Tool und Windows und deiner Mod-Liste. Du kannst vor dem Senden alles prüfen und ändern. Du brauchst ein GitHub-Konto.",
+  "rp_btn": "Bericht vorbereiten",
+  "advised": "Empfohlen",
+  "out_adv": "Dieser Wert liegt außerhalb des empfohlenen Bereichs ({a} bis {b}). Du kannst ihn auf eigenes Risiko nutzen.",
+  "by_player": "Erklärung von einem Spieler oder dem Mod-Autor.",
+  "translate": "Übersetzen"
  },
  "mods": {
   "ultra base building": "Fügt 919 Deko-Objekte (Kreaturen, Pflanzen, Felsen, Gebäude) in den UBB-Reitern des Baumenüs hinzu. Regelt auch Strom und Limits der Basen.",
@@ -221,11 +292,13 @@
  "params": {
   "DisableBasePowerRequirements": {
    "l": "Gratis-Strom",
-   "h": "Eingeschaltet läuft alles ohne Generatoren und Kabel. Eine Tür mit Strom bleibt aber zu, normale Türen klemmen also. Ausgeschaltet brauchst du Strom, und Schalter und Sensoren funktionieren wieder."
+   "h": "Eingeschaltet läuft alles ohne Generatoren und Kabel. Ausgeschaltet brauchst du Strom, und Schalter und Sensoren funktionieren wieder.",
+   "w": "Eine Tür mit Strom bleibt aber zu, normale Türen klemmen also."
   },
   "DisableBaseBuildingLimits": {
    "l": "Bauen ohne Limit",
-   "h": "Eingeschaltet kannst du auch dann weiterbauen, wenn eine Basis ihr Maximum erreicht hat. Riesige Basen können das Spiel bremsen oder bei anderen Spielern unvollständig erscheinen."
+   "h": "Eingeschaltet kannst du auch dann weiterbauen, wenn eine Basis ihr Maximum erreicht hat.",
+   "w": "Riesige Basen können das Spiel bremsen oder bei anderen Spielern unvollständig erscheinen."
   },
   "BaseDownloadTimeout": {
    "l": "Wartezeit beim Laden von Basen",
@@ -233,11 +306,13 @@
   },
   "HotReloadModGlobals": {
    "l": "Neuladen im Spiel",
-   "h": "Debug-Option, die Einstellungen während des Spiels neu einliest. Dabei verschwand schon einmal der Boden: Lass sie aus."
+   "h": "Debug-Option, die Einstellungen während des Spiels neu einliest.",
+   "w": "Dabei verschwand schon einmal der Boden: Lass sie aus."
   },
   "AllowGlobalPartSnapping": {
    "l": "Erweitertes Einrasten",
-   "h": "Bauteile rasten freier aneinander ein als im normalen Spiel. Eucli-ea schaltet das für eigene Teile ein: Ohne passen Wände und Böden womöglich nicht mehr zusammen. Lass es an."
+   "h": "Bauteile rasten freier aneinander ein als im normalen Spiel.",
+   "w": "Eucli-ea schaltet das für eigene Teile ein: Ohne passen Wände und Böden womöglich nicht mehr zusammen. Lass es an."
   },
   "Rate": {
    "l": "Strom",
@@ -253,7 +328,8 @@
   },
   "RADIUS": {
    "l": "Reichweite",
-   "h": "So weit leuchtet die Lampe. Große Reichweite bei vielen Lampen kann das Spiel bremsen."
+   "h": "So weit leuchtet die Lampe.",
+   "w": "Große Reichweite bei vielen Lampen kann das Spiel bremsen."
   },
   "FALLOFF": {
    "l": "Abschwächung",
@@ -321,19 +397,23 @@
   },
   "PARTS_UI_MULTIPLIER": {
    "l": "Höhe des Baumenüs",
-   "h": "Vergrößert den Bereich mit den Bauteilen. Der Autor rät zur Vorsicht: Zu hohe Werte können die Anzeige zerstören."
+   "h": "Vergrößert den Bereich mit den Bauteilen.",
+   "w": "Der Autor rät zur Vorsicht: Zu hohe Werte können die Anzeige zerstören."
   },
   "DIVIDER_SLOT": {
    "l": "Plätze pro Trenner",
-   "h": "Plätze zwischen zwei Trennern im Menü. Laut Autor nur ändern, wenn ein Spiel-Update es verlangt."
+   "h": "Plätze zwischen zwei Trennern im Menü.",
+   "w": "Laut Autor nur ändern, wenn ein Spiel-Update es verlangt."
   },
   "VANILLA_PARTS_COUNT": {
    "l": "Originalteile pro Reiter",
-   "h": "Höchstzahl der Originalteile im Menü. Laut Autor nur ändern, wenn ein Spiel-Update es verlangt."
+   "h": "Höchstzahl der Originalteile im Menü.",
+   "w": "Laut Autor nur ändern, wenn ein Spiel-Update es verlangt."
   },
   "PARTS_SLOTS_LIMIT": {
    "l": "Stabile Platzgrenze",
-   "h": "Darüber wird das Menü instabil. Der Autor bittet, den Wert nicht zu ändern."
+   "h": "Darüber wird das Menü instabil.",
+   "w": "Der Autor bittet, den Wert nicht zu ändern."
   },
   "SHOW_INJECT": {
    "l": "Interne Variable",
@@ -345,11 +425,13 @@
   },
   "NetworkSubGroup": {
    "l": "Netz-Untergruppe",
-   "h": "Technischer Wert der Verkabelung. Änderungen können verhindern, dass sich das Objekt anschließen lässt."
+   "h": "Technischer Wert der Verkabelung.",
+   "w": "Änderungen können verhindern, dass sich das Objekt anschließen lässt."
   },
   "NetworkMask": {
    "l": "Netzmaske",
-   "h": "Technischer Wert der Verkabelung. Änderungen können verhindern, dass sich das Objekt anschließen lässt."
+   "h": "Technischer Wert der Verkabelung.",
+   "w": "Änderungen können verhindern, dass sich das Objekt anschließen lässt."
   },
   "ConnectionDistance": {
    "l": "Anschlussabstand",
@@ -386,6 +468,145 @@
   "IsConsumable": {
    "l": "Verbrauchsgegenstand",
    "h": "Eingeschaltet kannst du den Gegenstand mehrmals kaufen, etwa Feuerwerk. Ausgeschaltet gilt der Kauf dauerhaft."
+  },
+  "GroundRunSpeed": {
+   "l": "Laufgeschwindigkeit",
+   "h": "So schnell läuft deine Figur. Höher heißt schneller.",
+   "w": "Bei sehr hohen Werten bleibst du kaum noch an der richtigen Stelle stehen."
+  },
+  "GroundWalkSpeed": {
+   "l": "Gehgeschwindigkeit",
+   "h": "So schnell geht deine Figur. Höher heißt schneller."
+  },
+  "JetpackFillRate": {
+   "l": "Jetpack-Aufladung",
+   "h": "So schnell lädt sich das Jetpack am Boden auf. Höher heißt, du hebst früher wieder ab."
+  },
+  "JetpackFillRateMidair": {
+   "l": "Jetpack-Aufladung in der Luft",
+   "h": "So schnell lädt es sich im Fallen auf. Hoch genug fliegst du fast endlos."
+  },
+  "JetpackMaxSpeed": {
+   "l": "Jetpack-Tempo",
+   "h": "Höchstes Vorwärtstempo mit dem Jetpack. Höher bringt dich weiter."
+  },
+  "JetpackMaxUpSpeed": {
+   "l": "Jetpack-Steigtempo",
+   "h": "Höchstes Steigtempo mit dem Jetpack. Höher heißt schneller nach oben.",
+   "w": "Ein Sturz aus größerer Höhe kann dich verletzen."
+  },
+  "StaminaRate": {
+   "l": "Ausdauerverbrauch",
+   "h": "So schnell sinkt die Ausdauer beim Laufen. Niedriger heißt, du läufst länger."
+  },
+  "StaminaRecoveryRate": {
+   "l": "Ausdauer-Erholung",
+   "h": "So schnell kommt die Ausdauer zurück. Höher heißt, du läufst früher wieder."
+  },
+  "UnderwaterSwimMaxSpeed": {
+   "l": "Schwimmtempo",
+   "h": "Höchsttempo unter Wasser ohne Antrieb. Höher heißt schneller schwimmen."
+  },
+  "LaserMiningDamageMultiplier": {
+   "l": "Abbaukraft",
+   "h": "Vervielfacht die Kraft des Strahls auf Felsen und Pflanzen. Höher heißt schneller sammeln."
+  },
+  "ShieldRechargeRate": {
+   "l": "Schildaufladung",
+   "h": "So schnell füllt sich dein Schild nach einem Treffer. Höher heißt schnellere Erholung."
+  },
+  "NormalModeHazardTimeMultiplier": {
+   "l": "Schutzdauer vor Gefahren",
+   "h": "Beeinflusst, wie lange du vor Kälte, Hitze oder Gift geschützt bist. Höher sollte länger halten."
+  },
+  "MiniWarpSpeed": {
+   "l": "Impulsantrieb-Tempo",
+   "h": "Tempo deines Schiffs zwischen Planeten. Höher heißt kürzere Reisen.",
+   "w": "Zu hoch, und du schießt vielleicht am Ziel vorbei."
+  },
+  "MiniWarpChargeTime": {
+   "l": "Ladezeit des Impulsantriebs",
+   "h": "So lange hältst du die Taste bis zum Start. Niedriger heißt früher los."
+  },
+  "HoverMinSpeed": {
+   "l": "Mindestflugtempo",
+   "h": "Kleinstes Tempo deines Schiffs in Bodennähe. Bei 0 kann es schweben. Darunter fliegt es rückwärts."
+  },
+  "GroundHeightHard": {
+   "l": "Mindesthöhe",
+   "h": "Höhe, unter die das Schiff nicht sinkt. Niedriger heißt Flug dicht über dem Boden.",
+   "w": "Sehr niedrig kannst du ins Gelände krachen und dein Schiff beschädigen."
+  },
+  "LandingMaxAngle": {
+   "l": "Landeneigung",
+   "h": "Steilster Hang, auf dem du landen kannst. Höher erlaubt steileres Gelände."
+  },
+  "LaunchThrustersRegenTimePeriod": {
+   "l": "Automatische Startaufladung",
+   "h": "Zeit zwischen automatischen Aufladungen der Startdüsen. Niedriger heißt schneller voll.",
+   "w": "Wirkt nur mit dem Modul zur automatischen Aufladung."
+  },
+  "PulseEncounterChanceStandard": {
+   "l": "Begegnungen im All",
+   "h": "Chance auf ein Ereignis im Impulsflug. Bei 0 keine, bei 1 fast immer."
+  },
+  "WarpsBetweenBattles": {
+   "l": "Sprünge zwischen Schlachten",
+   "h": "Anzahl Sprünge, bis wieder eine Frachterschlacht möglich ist. Niedriger heißt häufiger."
+  },
+  "BinocScanTime": {
+   "l": "Scandauer mit dem Visier",
+   "h": "Zeit zum Scannen von Tier, Pflanze oder Gestein. Niedriger heißt schneller."
+  },
+  "TerrainResourceScanRange": {
+   "l": "Reichweite des Ressourcenscans",
+   "h": "So weit zeigt der Scanner Vorkommen an. Höher heißt weiter entfernt."
+  },
+  "RefinerProductsMadeInTime": {
+   "l": "Raffinier-Tempo für Gegenstände",
+   "h": "Gegenstände, die in einer bestimmten Zeit raffiniert werden. Höher heißt früher fertig."
+  },
+  "RefinerSubsMadeInTime": {
+   "l": "Raffinier-Tempo für Rohstoffe",
+   "h": "Rohstoffe, die in einer bestimmten Zeit raffiniert werden. Höher heißt früher fertig."
+  },
+  "MaxRadiusForPlanetBases": {
+   "l": "Größte Basisgröße",
+   "h": "Größter Abstand vom Basiscomputer zum Rand der Basis auf einem Planeten. Höher heißt weiter draußen bauen.",
+   "w": "Weit entfernte Teile fehlen vielleicht bei Spielern ohne diese Mod."
+  },
+  "BuildingPlacementMaxDistance": {
+   "l": "Platzierungsabstand",
+   "h": "So weit vor dir kannst du Teile platzieren. Höher heißt weiter weg."
+  },
+  "BuildingPlacementMaxConnectionLength": {
+   "l": "Länge von Kabeln und Rohren",
+   "h": "Längstes Kabel oder Rohr in einem Stück. Höher verbindet weiter entfernte Punkte."
+  },
+  "FirstPersonFoV": {
+   "l": "Sichtfeld zu Fuß",
+   "h": "Wie breit du in der Ego-Ansicht siehst. Höher zeigt mehr, aber alles wirkt weiter weg."
+  },
+  "ThirdPersonFoV": {
+   "l": "Sichtfeld in der Außenansicht",
+   "h": "Wie breit du hinter deiner Figur siehst. Höher zeigt mehr."
+  },
+  "PhotoModeMaxDistance": {
+   "l": "Reichweite des Fotomodus",
+   "h": "So weit darf sich die Kamera von dir entfernen. Höher heißt weiter."
+  },
+  "BobAmount": {
+   "l": "Kamerawackeln",
+   "h": "Bewegung der Ansicht beim Gehen. Bei 0 bleibt sie ruhig, das hilft gegen Übelkeit."
+  },
+  "MaxNumberOfPlayerShipsInFreighterHangar": {
+   "l": "Schiffe im Hangar",
+   "h": "Höchstzahl deiner Schiffe gleichzeitig im Frachterhangar."
+  },
+  "StackMultiplier": {
+   "l": "Stapelgröße",
+   "h": "Vervielfacht, wie viel in einen Inventarplatz passt. Höher heißt mehr tragen.",
+   "w": "Wenn du die Mod entfernst, werden zu große Stapel vielleicht gekürzt."
   }
  },
  "objects": {
@@ -636,6 +857,60 @@
   "exosuit": "Exo-Anzug",
   "debug": "Debugging",
   "global": "global",
-  "random": "Zufall"
+  "random": "Zufall",
+  "acceleration": "Beschleunigung",
+  "ambush": "Hinterhalt",
+  "atmosphere": "Atmosphäre",
+  "barrel": "Lauf",
+  "battle": "Schlacht",
+  "battles": "Schlachten",
+  "beam": "Strahl",
+  "binoculars": "Visier",
+  "brake": "Bremse",
+  "bases": "Basen",
+  "charge": "Ladung",
+  "connection": "Verbindung",
+  "crash": "Absturz",
+  "death": "Tod",
+  "dock": "Andocken",
+  "drone": "Drohne",
+  "egg": "Ei",
+  "encounter": "Begegnung",
+  "engine": "Antrieb",
+  "expedition": "Expedition",
+  "fire": "Feuer",
+  "fleet": "Flotte",
+  "flight": "Flug",
+  "grenade": "Granate",
+  "growth": "Wachstum",
+  "hangar": "Hangar",
+  "hover": "Schweben",
+  "icon": "Symbol",
+  "interaction": "Interaktion",
+  "label": "Beschriftung",
+  "loot": "Beute",
+  "marker": "Markierung",
+  "mech": "Minotaurus",
+  "melee": "Nahkampf",
+  "missile": "Rakete",
+  "photo": "Foto",
+  "placement": "Platzierung",
+  "portal": "Portal",
+  "regen": "Regeneration",
+  "resource": "Rohstoff",
+  "sound": "Ton",
+  "standing": "Ansehen",
+  "station": "Station",
+  "stock": "Vorrat",
+  "summon": "Rufen",
+  "swimming": "Schwimmen",
+  "system": "System",
+  "takeoff": "Start",
+  "target": "Ziel",
+  "token": "Marke",
+  "torch": "Taschenlampe",
+  "trail": "Spur",
+  "turret": "Geschützturm",
+  "wind": "Wind"
  }
 }

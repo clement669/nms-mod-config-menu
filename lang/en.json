@@ -25,13 +25,13 @@
   "save": "Save",
   "guess_auto": "Automatic explanation, based on the name.",
   "guess_inf": "Best guess: this setting is not documented.",
-  "at_start": "Original",
+  "at_start": "Mod's value",
   "no_mod": "Without mods",
   "range": "Range",
   "range_v": "{a} to {b}",
   "tech_name": "Technical name",
   "author_note": "Author's note",
-  "reset": "Restore original value",
+  "reset": "Restore the mod's value",
   "nset_one": "{n} setting",
   "nset_other": "{n} settings",
   "enable_x": "Enable {m}",
@@ -194,7 +194,78 @@
   "keep_off": "Stop keeping",
   "look_h": "Appearance",
   "cursor_l": "Tool pointer",
-  "cursor_p": "Turn it off to use the Windows pointer."
+  "cursor_p": "Turn it off to use the Windows pointer.",
+  "guess_speed": "Speed linked to: {w}. Higher is faster, lower is slower.",
+  "guess_time": "Duration linked to: {w}. Higher is longer, lower is shorter.",
+  "guess_dist": "Distance or size linked to: {w}. Higher is further or bigger.",
+  "guess_chance": "Frequency linked to: {w}. Higher happens more often, lower less often.",
+  "guess_cost": "Price or cost linked to: {w}. Higher is more expensive.",
+  "guess_mult": "Multiplier linked to: {w}. Usually 1 changes nothing, 2 doubles the effect and 0.5 halves it.",
+  "guess_max": "Upper limit linked to: {w}. Higher allows more.",
+  "guess_dmg": "Damage linked to: {w}. Higher hits harder.",
+  "no_mod_by": "Without mods, says the author",
+  "by_author": "From the mod author",
+  "nexus": "Nexus Mods page",
+  "nexus_find": "Find on Nexus Mods",
+  "suggest": "Document this mod",
+  "pf_first": "Main",
+  "pf_menu": "Profile: {n}",
+  "pf_new": "New profile",
+  "pf_from_cur": "From current settings",
+  "pf_from_def": "From default settings",
+  "pf_manage": "Manage profiles",
+  "pf_h": "Profiles",
+  "pf_p": "A profile keeps your settings and which mods are on. Switch with Ctrl + its number, or open the list with Ctrl + P.",
+  "pf_name": "Name",
+  "pf_color": "Interface colour",
+  "pf_active": "In use",
+  "pf_use": "Use",
+  "pf_del": "Delete",
+  "pf_del_sure": "Really delete",
+  "pf_export": "Export",
+  "pf_import": "Import a profile",
+  "pf_on": "Profile \"{n}\" is on.",
+  "pf_created": "Profile \"{n}\" created.",
+  "pf_imported": "Profile \"{n}\" added. It changes nothing until you use it.",
+  "pf_pending": "Save or undo your changes before switching profiles.",
+  "pf_bad": "This file is not a profile from this tool.",
+  "pf_full": "You already have 20 profiles. Delete one first.",
+  "pf_c1": "Emerald",
+  "pf_c2": "Abyss",
+  "pf_c3": "Orchid",
+  "pf_c4": "Copper",
+  "pf_c5": "Moss",
+  "pf_c6": "Slate",
+  "bk_profile": "Profile {n}",
+  "bk_enabled": "{m}: on",
+  "bk_disabled": "{m}: off",
+  "help_nav": "Help",
+  "dg_h": "Trouble with the game?",
+  "dg_p": "If the game crashes or misbehaves, the tool can find the mod behind it. It turns some off, you start the game and tell it what happens. Your mods are put back at the end.",
+  "dg_start": "Find the mod behind it",
+  "dg_step": "Test {n}, {l} more at most",
+  "dg_first": "All your mods are off. Start the game and check whether the problem is still there.",
+  "dg_some": "These mods are on for this test. Start the game and check for the problem.",
+  "dg_yes": "The problem is there",
+  "dg_no": "All good",
+  "dg_stop": "Stop and put my mods back",
+  "dg_found": "{m} looks like the cause",
+  "dg_found_p": "The problem shows up when it is on. Check its Nexus Mods page for an update.",
+  "dg_keep_off": "Keep this mod off",
+  "dg_keep_on": "Turn everything back on",
+  "dg_clean": "Your mods are not the cause",
+  "dg_clean_p": "The problem is there even without mods. Verify the game files in Steam or GOG.",
+  "dg_few": "At least one mod must be on.",
+  "dg_back": "Your mods are back.",
+  "dg_title": "Diagnosis",
+  "gm_new": "The game was updated. Some mods may stop working until their authors adapt them.",
+  "rp_h": "Report a problem",
+  "rp_p": "Opens a GitHub form already filled in with the tool and Windows versions and your list of mods. You can review and edit everything before sending. You need a GitHub account.",
+  "rp_btn": "Prepare the report",
+  "advised": "Recommended",
+  "out_adv": "This value is outside the recommended range ({a} to {b}). You can use it at your own risk.",
+  "by_player": "Explanation contributed by a player or the mod author.",
+  "translate": "Translate"
  },
  "mods": {
   "ultra base building": "Adds 919 decoration items (creatures, plants, rocks, buildings) in the UBB tabs of the build menu. It also controls base power and limits.",
@@ -221,11 +292,13 @@
  "params": {
   "DisableBasePowerRequirements": {
    "l": "Free power",
-   "h": "When on, everything works without generators or wires. But a powered door stays shut, so regular doors get stuck. When off, power is needed again, and switches and sensors work."
+   "h": "When on, everything works without generators or wires. When off, power is needed again, and switches and sensors work.",
+   "w": "A powered door stays shut, so regular doors get stuck."
   },
   "DisableBaseBuildingLimits": {
    "l": "No building limits",
-   "h": "When on, the game no longer stops you from placing parts once a base is full. A huge base can slow the game down or not fully show for other players."
+   "h": "When on, the game no longer stops you from placing parts once a base is full.",
+   "w": "A huge base can slow the game down or not fully show for other players."
   },
   "BaseDownloadTimeout": {
    "l": "Base loading timeout",
@@ -233,11 +306,13 @@
   },
   "HotReloadModGlobals": {
    "l": "Hot reload",
-   "h": "Debug option that rereads settings while you play. It coincided with ground disappearing: leave it off."
+   "h": "Debug option that rereads settings while you play.",
+   "w": "It coincided with ground disappearing: leave it off."
   },
   "AllowGlobalPartSnapping": {
    "l": "Wider part snapping",
-   "h": "Lets building parts snap together more freely than in the normal game. Eucli-ea turns it on for its own parts: without it, its walls and floors may stop lining up. Keep it on."
+   "h": "Lets building parts snap together more freely than in the normal game.",
+   "w": "Eucli-ea turns it on for its own parts: without it, its walls and floors may stop lining up. Keep it on."
   },
   "Rate": {
    "l": "Power",
@@ -253,7 +328,8 @@
   },
   "RADIUS": {
    "l": "Reach",
-   "h": "How far the lamp shines. A long reach on many lamps can slow the game down."
+   "h": "How far the lamp shines.",
+   "w": "A long reach on many lamps can slow the game down."
   },
   "FALLOFF": {
    "l": "Falloff",
@@ -321,19 +397,23 @@
   },
   "PARTS_UI_MULTIPLIER": {
    "l": "Build menu height",
-   "h": "Enlarges the area that shows the parts. The author says to change it with care: too high a value can break the display."
+   "h": "Enlarges the area that shows the parts.",
+   "w": "The author says to change it with care: too high a value can break the display."
   },
   "DIVIDER_SLOT": {
    "l": "Slots per divider",
-   "h": "Number of slots between two menu dividers. The author asks to change it only if a game update requires it."
+   "h": "Number of slots between two menu dividers.",
+   "w": "The author asks to change it only if a game update requires it."
   },
   "VANILLA_PARTS_COUNT": {
    "l": "Vanilla parts per tab",
-   "h": "Maximum number of vanilla parts in the menu. The author asks to change it only if a game update requires it."
+   "h": "Maximum number of vanilla parts in the menu.",
+   "w": "The author asks to change it only if a game update requires it."
   },
   "PARTS_SLOTS_LIMIT": {
    "l": "Stable slot limit",
-   "h": "Beyond this, the menu becomes unstable. The author asks not to change it."
+   "h": "Beyond this, the menu becomes unstable.",
+   "w": "The author asks not to change it."
   },
   "SHOW_INJECT": {
    "l": "Internal variable",
@@ -345,11 +425,13 @@
   },
   "NetworkSubGroup": {
    "l": "Network subgroup",
-   "h": "Technical wiring value. Changing it can stop the object from connecting."
+   "h": "Technical wiring value.",
+   "w": "Changing it can stop the object from connecting."
   },
   "NetworkMask": {
    "l": "Network mask",
-   "h": "Technical wiring value. Changing it can stop the object from connecting."
+   "h": "Technical wiring value.",
+   "w": "Changing it can stop the object from connecting."
   },
   "ConnectionDistance": {
    "l": "Connection distance",
@@ -386,6 +468,145 @@
   "IsConsumable": {
    "l": "Consumable item",
    "h": "When on, the item can be bought again and again, like fireworks. When off, you buy it once for good."
+  },
+  "GroundRunSpeed": {
+   "l": "Running speed",
+   "h": "How fast your character runs. Higher is faster.",
+   "w": "Very high values make it hard to stop where you want."
+  },
+  "GroundWalkSpeed": {
+   "l": "Walking speed",
+   "h": "How fast your character walks. Higher is faster."
+  },
+  "JetpackFillRate": {
+   "l": "Jetpack recharge",
+   "h": "How fast the jetpack refills on the ground. Higher lets you take off again sooner."
+  },
+  "JetpackFillRateMidair": {
+   "l": "Jetpack recharge in the air",
+   "h": "How fast the jetpack refills while you fall. High enough, you can fly almost endlessly."
+  },
+  "JetpackMaxSpeed": {
+   "l": "Jetpack speed",
+   "h": "Top forward speed with the jetpack. Higher takes you further."
+  },
+  "JetpackMaxUpSpeed": {
+   "l": "Jetpack climb speed",
+   "h": "Top upward speed with the jetpack. Higher climbs faster.",
+   "w": "Falling from higher up can hurt you."
+  },
+  "StaminaRate": {
+   "l": "Stamina use",
+   "h": "How fast stamina drops while you run. Lower lets you run longer."
+  },
+  "StaminaRecoveryRate": {
+   "l": "Stamina recovery",
+   "h": "How fast stamina comes back. Higher lets you run again sooner."
+  },
+  "UnderwaterSwimMaxSpeed": {
+   "l": "Swimming speed",
+   "h": "Top speed underwater without jets. Higher swims faster."
+  },
+  "LaserMiningDamageMultiplier": {
+   "l": "Mining power",
+   "h": "Multiplies the beam's strength on rocks and plants. Higher gathers faster."
+  },
+  "ShieldRechargeRate": {
+   "l": "Shield recharge",
+   "h": "How fast your shield refills after a hit. Higher recovers faster."
+  },
+  "NormalModeHazardTimeMultiplier": {
+   "l": "Hazard protection time",
+   "h": "Affects how long you are protected from cold, heat or toxins. Higher should last longer."
+  },
+  "MiniWarpSpeed": {
+   "l": "Pulse engine speed",
+   "h": "Your ship's speed between planets. Higher makes trips shorter.",
+   "w": "Too high and you may overshoot your destination."
+  },
+  "MiniWarpChargeTime": {
+   "l": "Pulse engine charge time",
+   "h": "How long you hold the button before it kicks in. Lower starts sooner."
+  },
+  "HoverMinSpeed": {
+   "l": "Minimum flight speed",
+   "h": "Your ship's lowest speed near the ground. At 0 it can hover. Below 0 it moves backwards."
+  },
+  "GroundHeightHard": {
+   "l": "Minimum altitude",
+   "h": "Height the ship won't go below. Lower lets you skim the ground.",
+   "w": "Very low values can make you hit the terrain and damage your ship."
+  },
+  "LandingMaxAngle": {
+   "l": "Landing slope",
+   "h": "Steepest slope you can land on. Higher allows steeper ground."
+  },
+  "LaunchThrustersRegenTimePeriod": {
+   "l": "Launch auto-recharge",
+   "h": "Time between automatic refills of the launch thrusters. Lower fills them faster.",
+   "w": "Only matters with the automatic recharge module."
+  },
+  "PulseEncounterChanceStandard": {
+   "l": "Space encounters",
+   "h": "Chance of an event while pulsing. At 0 there are none, at 1 nearly always."
+  },
+  "WarpsBetweenBattles": {
+   "l": "Warps between battles",
+   "h": "Number of warps before a freighter battle can happen again. Lower makes them more common."
+  },
+  "BinocScanTime": {
+   "l": "Visor scan time",
+   "h": "Time to scan a creature, plant or rock. Lower is faster."
+  },
+  "TerrainResourceScanRange": {
+   "l": "Resource scan range",
+   "h": "How far the scanner reveals deposits. Higher shows them further away."
+  },
+  "RefinerProductsMadeInTime": {
+   "l": "Item refining speed",
+   "h": "Items refined in a given time. Higher finishes sooner."
+  },
+  "RefinerSubsMadeInTime": {
+   "l": "Resource refining speed",
+   "h": "Resources refined in a given time. Higher finishes sooner."
+  },
+  "MaxRadiusForPlanetBases": {
+   "l": "Largest base size",
+   "h": "Furthest your base can stretch from its computer on a planet. Higher lets you build further out.",
+   "w": "Distant parts may not show for players without this mod."
+  },
+  "BuildingPlacementMaxDistance": {
+   "l": "Placement distance",
+   "h": "Furthest you can place a part in front of you. Higher places further away."
+  },
+  "BuildingPlacementMaxConnectionLength": {
+   "l": "Wire and pipe length",
+   "h": "Longest wire or pipe you can place in one go. Higher links points further apart."
+  },
+  "FirstPersonFoV": {
+   "l": "On-foot field of view",
+   "h": "How wide you see in first person. Higher shows more, but things look further away."
+  },
+  "ThirdPersonFoV": {
+   "l": "Third-person field of view",
+   "h": "How wide you see from behind your character. Higher shows more."
+  },
+  "PhotoModeMaxDistance": {
+   "l": "Photo mode range",
+   "h": "How far the camera can travel from you. Higher goes further."
+  },
+  "BobAmount": {
+   "l": "Camera bobbing",
+   "h": "How much the view moves as you walk. At 0 it stays steady, which helps with motion sickness."
+  },
+  "MaxNumberOfPlayerShipsInFreighterHangar": {
+   "l": "Ships in the hangar",
+   "h": "Most of your own ships shown at once in the freighter hangar."
+  },
+  "StackMultiplier": {
+   "l": "Stack size",
+   "h": "Multiplies how much fits in one inventory slot. Higher carries more.",
+   "w": "If you remove the mod, oversized stacks may be cut down."
   }
  },
  "objects": {
@@ -636,6 +857,60 @@
   "exosuit": "exosuit",
   "debug": "debug",
   "global": "global",
-  "random": "random"
+  "random": "random",
+  "acceleration": "acceleration",
+  "ambush": "ambush",
+  "atmosphere": "atmosphere",
+  "barrel": "barrel",
+  "battle": "battle",
+  "battles": "battles",
+  "beam": "beam",
+  "binoculars": "binoculars",
+  "brake": "brake",
+  "bases": "bases",
+  "charge": "charge",
+  "connection": "connection",
+  "crash": "crash",
+  "death": "death",
+  "dock": "dock",
+  "drone": "drone",
+  "egg": "egg",
+  "encounter": "encounter",
+  "engine": "engine",
+  "expedition": "expedition",
+  "fire": "fire",
+  "fleet": "fleet",
+  "flight": "flight",
+  "grenade": "grenade",
+  "growth": "growth",
+  "hangar": "hangar",
+  "hover": "hover",
+  "icon": "icon",
+  "interaction": "interaction",
+  "label": "label",
+  "loot": "loot",
+  "marker": "marker",
+  "mech": "mech",
+  "melee": "melee",
+  "missile": "missile",
+  "photo": "photo",
+  "placement": "placement",
+  "portal": "portal",
+  "regen": "regen",
+  "resource": "resource",
+  "sound": "sound",
+  "standing": "standing",
+  "station": "station",
+  "stock": "stock",
+  "summon": "summon",
+  "swimming": "swimming",
+  "system": "system",
+  "takeoff": "takeoff",
+  "target": "target",
+  "token": "token",
+  "torch": "torch",
+  "trail": "trail",
+  "turret": "turret",
+  "wind": "wind"
  }
 }

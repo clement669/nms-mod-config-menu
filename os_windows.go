@@ -14,6 +14,12 @@ import (
 // Variables pour que les tests puissent viser un faux serveur.
 var apiBase = "https://api.github.com"
 var dlBase = "https://github.com"
+var rawBase = "https://raw.githubusercontent.com"
+
+func osName() string {
+	v := regString(syscall.HKEY_LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows NT\CurrentVersion`, "CurrentBuildNumber")
+	return "Windows " + v
+}
 
 func validExe(b []byte) bool { return len(b) > 1<<20 && b[0] == 'M' && b[1] == 'Z' }
 

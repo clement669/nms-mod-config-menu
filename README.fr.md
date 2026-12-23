@@ -12,6 +12,8 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 - **Il trouve tes mods tout seul.** Ouvre-le : tes mods installés sont là, avec en tête ceux que tu peux régler.
 - **Il explique les réglages.** Survole-en un pour lire à quoi il sert, sa valeur de départ et, quand elle est connue, sa valeur sans mod. Si l'outil devine seulement d'après le nom, il le dit.
+- **Il a des profils.** Garde des réglages pour le solo et d'autres pour le multijoueur, chacun avec sa couleur, et passe de l'un à l'autre en une seconde.
+- **Il trouve le fauteur de troubles.** Si le jeu plante, la page Aide cherche avec toi le mod en cause.
 - **Il active ou désactive un mod** d'un clic, sans rien supprimer.
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
 - **Il conserve tes réglages** quand un mod est mis à jour. Si la mise à jour les efface, un clic suffit pour les remettre.
@@ -36,8 +38,16 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Tes sauvegardes ne sont jamais touchées.** L'outil ne modifie que les fichiers des mods et la liste des mods activés dans le jeu.
 - **Il n'enregistre rien pendant que le jeu tourne**, pour ne pas le perturber.
 - **Il vérifie chaque valeur** et refuse celles qui n'ont pas de sens.
-- **Rien sur toi n'est envoyé.** Il ne va sur Internet que pour chercher ses mises à jour sur GitHub.
+- **Rien sur toi n'est envoyé.** Il ne va sur Internet que pour chercher sur GitHub ses mises à jour et les nouvelles explications.
 - **Pour le supprimer**, efface le fichier. Ses copies de sécurité sont dans `%LOCALAPPDATA%\NMSModConfig`, que tu peux effacer aussi.
+
+## Aide à expliquer un mod
+
+[![Documenter un mod](https://img.shields.io/badge/Documenter_un_mod-1d7f78?style=for-the-badge)](https://github.com/clement669/nms-mod-config-menu/issues/new?template=document-a-mod.yml)
+
+Tu crées des mods, ou tu en connais bien un ? Remplis un tableau avec ses réglages : ce que fait chacun, sa valeur par défaut, ses bornes absolues et sa plage conseillée. Tu peux ajouter des traductions si tu veux. Pas de code, juste un compte GitHub.
+
+Le plus simple est le bouton **Documenter ce mod** dans l'outil : il ouvre le formulaire avec les réglages déjà listés. Chaque proposition est relue avant d'arriver chez les autres joueurs.
 
 ## Bon à savoir
 
@@ -46,6 +56,10 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - Les mods livrés en fichiers `.pak` ou `.MBIN` ne sont pas lisibles : leurs réglages n'apparaissent pas.
 - Avec AMUMSS, tous tes scripts actifs sont recréés à chaque fois, ce qui peut prendre quelques minutes. Rien n'entre dans le jeu sans ton accord.
 - L'outil est jeune. Si un mod s'affiche mal ou qu'une explication est fausse, [dis-le ici](https://github.com/clement669/nms-mod-config-menu/issues).
+
+## Licence
+
+© 2026 Clément Gagnot. Tu peux utiliser l'outil librement pour tout usage non commercial, selon la [licence PolyForm Strict 1.0.0](LICENSE.md). Tu veux réutiliser le code, le modifier ou le diffuser ailleurs ? [Demande-moi d'abord](https://github.com/clement669/nms-mod-config-menu/issues) : j'y suis ouvert, à condition d'être cité et que cela reste non commercial.
 
 ---
 

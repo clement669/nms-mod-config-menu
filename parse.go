@@ -23,6 +23,8 @@ type Param struct {
 	Group    string   `json:"group"`
 	Detail   string   `json:"detail,omitempty"`
 	Help     string   `json:"help"`
+	Warn     string   `json:"warn,omitempty"`
+	GameBy   bool     `json:"gameBy"` // valeur sans mod donnée par l'auteur
 	Auto     bool     `json:"auto"`
 	Guess    bool     `json:"guess"`
 	Advanced bool     `json:"advanced"`
@@ -32,7 +34,10 @@ type Param struct {
 	Comment  string   `json:"comment,omitempty"`
 	Min      *float64 `json:"min,omitempty"`
 	Max      *float64 `json:"max,omitempty"`
+	Low      *float64 `json:"low,omitempty"` // bornes conseillées, dépassables
+	High     *float64 `json:"high,omitempty"`
 	Step     float64  `json:"step,omitempty"`
+	Doc      string   `json:"doc,omitempty"`  // langue d'une explication venue d'un joueur
 	Source   string   `json:"source"`         // exml ou lua
 	Twin     bool     `json:"twin"`           // aussi présent dans le script AMUMSS
 	Lost     string   `json:"lost,omitempty"` // choix du joueur effacé par une mise à jour
@@ -46,11 +51,11 @@ type Param struct {
 
 // dictParam réunit le texte traduit et les limites d'un réglage connu.
 type dictParam struct {
-	L, H, G, U string
-	Min, Max   *float64
-	S          float64
-	A          bool // réglage technique
-	I          bool // déduit, sans documentation
+	L, H, W, G, U string
+	Min, Max      *float64
+	S             float64
+	A             bool // réglage technique
+	I             bool // déduit, sans documentation
 }
 
 const maxFile = 1 << 20
@@ -377,6 +382,43 @@ var onWords = map[string]bool{"allow": true, "enable": true, "enabled": true, "u
 var smallWords = map[string]bool{"of": true, "to": true, "in": true, "on": true, "the": true, "for": true, "and": true, "from": true, "with": true, "per": true, "by": true, "when": true}
 
 // guess compose une phrase à partir du nom, ou avoue qu'il n'est pas assez clair.
+// Beaucoup d'auteurs notent la valeur du jeu : « original 40 », « default = 1.5 ».
+var origRe = regexp.MustCompile(`(?i)\b(?:original(?:ly)?|default|vanilla|was)\b(?:\s+(?:value|is|was|game))*\s*[:=(]*\s*(-?\d+(?:\.\d+)?|true|false)\b`)
+
+// kinds relie la fin d'un nom à ce que fait la valeur quand elle monte.
+var kinds = []struct {
+	key   string
+	words []string
+}{
+	{"guess_mult", []string{"multiplier", "mul", "mult", "factor", "modifier", "scaler"}},
+	{"guess_chance", []string{"chance", "probability", "odds", "frequency", "percent", "percentage", "pct"}},
+	{"guess_cost", []string{"cost", "price"}},
+	{"guess_dmg", []string{"damage"}},
+	{"guess_time", []string{"time", "duration", "delay", "cooldown", "timeout", "timer", "interval", "seconds"}},
+	{"guess_speed", []string{"speed", "acceleration", "velocity"}},
+	{"guess_dist", []string{"distance", "dist", "range", "radius", "height", "width", "length", "size", "scale", "depth"}},
+	{"guess_max", []string{"limit"}},
+}
+
+func kindKey(p *Param) string {
+	w := splitWords(strings.ToLower(strings.Join(splitWords(p.Name), "_")))
+	for i := len(w) - 1; i >= 0; i-- { // le dernier mot connu décrit la valeur
+		for _, k := range kinds {
+			for _, x := range k.words {
+				if w[i] == x {
+					return k.key
+				}
+			}
+		}
+	}
+	for _, x := range w {
+		if x == "max" || x == "maximum" {
+			return "guess_max"
+		}
+	}
+	return "guess_num"
+}
+
 func (d *dict) guess(p *Param) string {
 	var sujet []string
 	seen := map[string]bool{}
@@ -411,13 +453,13 @@ func (d *dict) guess(p *Param) string {
 	case p.Kind == "bool":
 		return T("guess_on", "w", s)
 	}
-	return T("guess_num", "w", s)
+	return T(kindKey(p), "w", s)
 }
 
 // describe ajoute le libellé et l'explication en français.
 func (d *dict) describe(p *Param) {
 	if e, ok := d.Params[p.Name]; ok {
-		p.Label, p.Help, p.Game, p.Unit, p.Min, p.Max, p.Step = e.L, e.H, e.G, e.U, e.Min, e.Max, e.S
+		p.Label, p.Help, p.Warn, p.Game, p.Unit, p.Min, p.Max, p.Step = e.L, e.H, e.W, e.G, e.U, e.Min, e.Max, e.S
 		p.Advanced = p.Advanced || e.A
 		p.Guess = e.I
 	} else {
@@ -431,6 +473,11 @@ func (d *dict) describe(p *Param) {
 			p.Help = T("use_h")
 			z := 0.0
 			p.Max = &z
+		}
+	}
+	if p.Game == "" && p.Kind != "text" {
+		if m := origRe.FindStringSubmatch(p.Comment); m != nil && kindOf(m[1]) != "text" && (kindOf(m[1]) == "bool") == (p.Kind == "bool") {
+			p.Game, p.GameBy = m[1], true
 		}
 	}
 	if t := d.Objects[p.Group]; t != "" {

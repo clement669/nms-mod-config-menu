@@ -20,14 +20,20 @@ type App struct {
 		Game, Amumss, Lang string
 		Folded             bool // liste des mods sans réglage repliée
 		PlainCursor        bool // pointeur de Windows
+		GameStamp          string
 		Win                WinPos
 	}
-	bld  builder
-	want Choice
-	own  bool // la lecture en cours suit une écriture de l'outil
-	st   struct{ Orig map[string]string }
-	d    dict
-	lang string
+	bld       builder
+	prof      Profiles
+	diag      Diag
+	nexus     map[string]int
+	docs      map[string]ModDoc
+	switching string // profil quitté, pendant un changement
+	want      Choice
+	own       bool // la lecture en cours suit une écriture de l'outil
+	st        struct{ Orig map[string]string }
+	d         dict
+	lang      string
 
 	dirty bool
 	cur   *State
@@ -45,7 +51,8 @@ type Backup struct {
 	Title string   `json:"title"`
 	Lines []string `json:"lines"`
 	Files []string `json:"files"`
-	New   []string `json:"new"` // fichiers qui n'existaient pas avant
+	From  string   `json:"from,omitempty"` // profil quitté par ce changement
+	New   []string `json:"new"`            // fichiers qui n'existaient pas avant
 }
 
 func (a *App) load() {
@@ -57,6 +64,8 @@ func (a *App) load() {
 	}
 	a.loadChoices()
 	a.setLang(a.cfg.Lang)
+	a.loadProfiles()
+	a.loadDiag()
 	if a.st.Orig == nil {
 		a.st.Orig = map[string]string{}
 	}
@@ -94,7 +103,7 @@ func (a *App) commit(title string, lines []string, files map[string][]byte) erro
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return explain(err, dir)
 	}
-	bk := Backup{ID: id, When: time.Now().Format(time.RFC3339), Title: title, Lines: lines}
+	bk := Backup{ID: id, When: time.Now().Format(time.RFC3339), Title: title, Lines: lines, From: a.switching}
 	for p := range files {
 		bk.Files = append(bk.Files, p)
 	}
@@ -222,8 +231,16 @@ func (a *App) restore(id string) error {
 			files[p] = c
 		}
 		before := a.rescan()
+		if b.From != "" && a.profile(b.From) != nil {
+			a.switching = a.prof.Active
+		}
 		if err := a.commit(T("bk_restore"), []string{T("bk_restore_l", "t", b.Title)}, files); err != nil {
+			a.switching = ""
 			return err
+		}
+		if a.switching != "" {
+			a.switching, a.prof.Active = "", b.From
+			a.saveProfiles()
 		}
 		a.afterOwn(before)
 		return nil
@@ -243,7 +260,10 @@ func (a *App) allowed(p string) bool {
 type Change struct{ ID, Value string }
 
 // save écrit les réglages. Le booléen dit si un build AMUMSS est nécessaire.
-func (a *App) save(ch []Change) (bool, error) {
+func (a *App) save(ch []Change) (bool, error) { return a.saveWith(ch, "", nil, nil) }
+
+// saveWith écrit aussi d'autres fichiers dans la même opération.
+func (a *App) saveWith(ch []Change, title string, lines []string, files map[string][]byte) (bool, error) {
 	if gameRunning() {
 		return false, errRunning()
 	}
@@ -252,7 +272,6 @@ func (a *App) save(ch []Change) (bool, error) {
 		v    string
 	}
 	edits, shas := map[string][]edit{}, map[string]string{}
-	var lines []string
 	build := false
 	titles := map[string]bool{}
 	for _, c := range ch {
@@ -288,10 +307,12 @@ func (a *App) save(ch []Change) (bool, error) {
 			shas[t.path] = t.sha
 		}
 	}
-	if len(edits) == 0 {
-		return false, nil
+	if files == nil {
+		files = map[string][]byte{}
 	}
-	files := map[string][]byte{}
+	if len(edits)+len(files) == 0 {
+		return false, a.saveChoices()
+	}
 	for p, es := range edits {
 		b, err := os.ReadFile(p)
 		if err != nil {
@@ -311,7 +332,10 @@ func (a *App) save(ch []Change) (bool, error) {
 		ts = append(ts, t)
 	}
 	sort.Strings(ts)
-	if err := a.commit(strings.Join(ts, ", "), lines, files); err != nil {
+	if title == "" {
+		title = strings.Join(ts, ", ")
+	}
+	if err := a.commit(title, lines, files); err != nil {
 		return false, err
 	}
 	for _, c := range ch {
@@ -347,6 +371,22 @@ func show(v string) string {
 
 var onRe = regexp.MustCompile(`(<Property name="Enabled(?:VR)?" value=")(?:true|false)"`)
 
+// setEnabled change l'état d'un mod dans la liste du jeu.
+func setEnabled(b []byte, folder string, on bool) ([]byte, bool) {
+	for _, x := range entryRe.FindAllSubmatchIndex(b, -1) {
+		if !strings.EqualFold(unxml(string(b[x[2]:x[3]])), folder) {
+			continue
+		}
+		end := x[1]
+		if i := bytes.Index(b[x[1]:], []byte("\n\t\t</Property>")); i >= 0 {
+			end += i
+		}
+		seg := onRe.ReplaceAll(b[x[0]:end], []byte(fmt.Sprintf(`${1}%v"`, on)))
+		return append(append(append([]byte{}, b[:x[0]]...), seg...), b[end:]...), true
+	}
+	return b, false
+}
+
 func (a *App) toggle(id string, on bool) error {
 	if gameRunning() {
 		return errRunning()
@@ -360,16 +400,7 @@ func (a *App) toggle(id string, on bool) error {
 		if err != nil {
 			return explain(err, p)
 		}
-		for _, x := range entryRe.FindAllSubmatchIndex(b, -1) {
-			if !strings.EqualFold(unxml(string(b[x[2]:x[3]])), m.Folder) {
-				continue
-			}
-			end := x[1]
-			if i := bytes.Index(b[x[1]:], []byte("\n\t\t</Property>")); i >= 0 {
-				end += i
-			}
-			seg := onRe.ReplaceAll(b[x[0]:end], []byte(fmt.Sprintf(`${1}%v"`, on)))
-			nb := append(append(append([]byte{}, b[:x[0]]...), seg...), b[end:]...)
+		if nb, done := setEnabled(b, m.Folder, on); done {
 			w := T("bk_off")
 			if on {
 				w = T("bk_on")

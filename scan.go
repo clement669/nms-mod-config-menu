@@ -23,6 +23,7 @@ type Mod struct {
 	Empty    bool     `json:"empty"`
 	Vortex   bool     `json:"vortex"`
 	Script   string   `json:"script,omitempty"`
+	Nexus    int      `json:"nexus"`
 	Files    int      `json:"files"`
 	Lost     int      `json:"lost"`    // réglages à remettre
 	Gone     int      `json:"gone"`    // réglages que le mod ne propose plus
@@ -34,6 +35,13 @@ type Mod struct {
 	replaces []string
 }
 
+// Card est ce que l'interface montre d'un profil.
+type Card struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Color string `json:"color"`
+}
+
 type State struct {
 	Game      string `json:"game"`
 	Amumss    string `json:"amumss"`
@@ -43,6 +51,10 @@ type State struct {
 	Mods      []*Mod `json:"mods"`
 	HasScript bool   `json:"hasScript"`
 	Steam     bool   `json:"steam"`
+	GameNew   bool   `json:"gameNew"` // le jeu a changé depuis la dernière fois
+	Diag      Diag   `json:"diag"`
+	Profile   string `json:"profile"`
+	Profiles  []Card `json:"profiles"`
 
 	params map[string]*Param
 }
@@ -56,6 +68,10 @@ var entryRe = regexp.MustCompile(`(?s)<Property name="Data" value="GcModSettings
 
 func (a *App) scan() *State {
 	s := &State{Steam: strings.Contains(strings.ToLower(filepath.ToSlash(a.cfg.Game)), "/steamapps/"), Game: a.cfg.Game, Amumss: a.cfg.Amumss, Mods: []*Mod{}, params: map[string]*Param{}, Running: gameRunning()}
+	s.Diag, s.Profile = a.diag, a.prof.Active
+	for _, p := range a.prof.List {
+		s.Profiles = append(s.Profiles, Card{p.ID, p.Name, p.Color})
+	}
 	ents, err := os.ReadDir(a.modsDir())
 	if a.cfg.Game == "" || err != nil {
 		return s
@@ -76,6 +92,13 @@ func (a *App) scan() *State {
 	}
 	vortex, _ := os.ReadFile(filepath.Join(a.modsDir(), "vortex.deployment.json"))
 	vtxt := strings.ToLower(string(vortex))
+	nexus := nexusIDs(vortex)
+	if st := a.gameStamp(); a.cfg.GameStamp == "" && st != "" {
+		a.cfg.GameStamp = st
+		a.saveCfg()
+	} else {
+		s.GameNew = st != a.cfg.GameStamp
+	}
 	scripts := a.scripts()
 	s.HasScript = len(scripts) > 0
 	for _, e := range ents {
@@ -88,6 +111,12 @@ func (a *App) scan() *State {
 		m.Tool = strings.Contains(strings.ToUpper(e.Name()), "AMUMSS_E")
 		q, _ := json.Marshal(e.Name())
 		m.Vortex = strings.Contains(vtxt, strings.ToLower(strings.Trim(string(q), `"`))+`\\`)
+		m.Nexus = nexus[strings.ToLower(e.Name())]
+		for k, id := range a.nexus {
+			if m.Nexus == 0 && strings.Contains(strings.ToLower(e.Name()), k) {
+				m.Nexus = id
+			}
+		}
 		a.readMod(m, scripts)
 		s.Mods = append(s.Mods, m)
 	}
@@ -212,6 +241,7 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 	}
 	for _, p := range m.Params {
 		a.d.describe(p)
+		a.document(m, p)
 		for _, t := range p.twins {
 			t.Label = p.Label
 		}

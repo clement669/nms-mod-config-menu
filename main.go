@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	neturl "net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -119,7 +120,9 @@ func main() {
 		ID, Game, Amumss string
 		Enabled          bool
 		Folders          []string
+		Name, Color      string
 	}
+	network := map[string]bool{"version": true, "update": true, "texts": true} // sans verrou
 	api := func(name string, fn func(q req) (any, error)) {
 		mux.HandleFunc("/api/"+name, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method != "POST" || r.Header.Get("X-Token") != tok {
@@ -131,7 +134,7 @@ func main() {
 				http.Error(w, "bad request", 400)
 				return
 			}
-			if name != "version" && name != "update" {
+			if !network[name] {
 				mu.Lock()
 				defer mu.Unlock()
 			}
@@ -140,7 +143,7 @@ func main() {
 			if err != nil {
 				w.WriteHeader(409)
 				e := map[string]any{"error": err.Error()}
-				if name != "version" && name != "update" {
+				if !network[name] {
 					e["state"] = a.rescan()
 				}
 				res = e
@@ -190,6 +193,69 @@ func main() {
 	api("cursor", func(q req) (any, error) {
 		a.cfg.PlainCursor = !q.Enabled
 		return map[string]any{}, a.saveCfg()
+	})
+	api("profile", func(q req) (any, error) {
+		b, err := a.switchTo(q.ID)
+		return ok(err, map[string]any{"build": b})
+	})
+	api("profilenew", func(q req) (any, error) {
+		b, err := a.newProfile(q.Name, q.Enabled)
+		return ok(err, map[string]any{"build": b})
+	})
+	api("profileedit", func(q req) (any, error) { return ok(a.editProfile(q.ID, q.Name, q.Color), nil) })
+	api("profiledel", func(q req) (any, error) { return ok(a.deleteProfile(q.ID), nil) })
+	api("profileexport", func(q req) (any, error) { return a.exportProfile(q.ID) })
+	api("profileimport", func(q req) (any, error) {
+		p, err := a.importProfile(q.Name)
+		if err != nil {
+			return nil, err
+		}
+		return ok(nil, map[string]any{"name": p.Name})
+	})
+	api("diag", func(q req) (any, error) {
+		switch q.Name {
+		case "start":
+			return ok(a.diagStart(), nil)
+		case "answer":
+			return ok(a.diagAnswer(q.Enabled), nil)
+		}
+		return ok(a.diagEnd(q.Enabled), nil)
+	})
+	api("gameseen", func(q req) (any, error) {
+		a.cfg.GameStamp = a.gameStamp()
+		return ok(a.saveCfg(), nil)
+	})
+	api("web", func(q req) (any, error) {
+		if a.cur == nil {
+			return nil, errChanged()
+		}
+		if p := a.cur.params[q.ID]; p != nil && p.Doc != "" {
+			return map[string]any{}, openURL("https://translate.google.com/?op=translate&sl=" + p.Doc + "&tl=" + a.lang + "&text=" + neturl.QueryEscape(p.Help+"\n"+p.Warn))
+		}
+		if q.Name == "report" {
+			return map[string]any{}, openURL(a.report())
+		}
+		for _, m := range a.cur.Mods {
+			if m.ID == q.ID {
+				if q.Name == "document" {
+					return map[string]any{}, openURL(a.suggest(m))
+				}
+				return map[string]any{}, openURL(nexusURL(m))
+			}
+		}
+		return nil, errChanged()
+	})
+	api("texts", func(q req) (any, error) {
+		// Hors du verrou : le réseau peut être lent.
+		changed := a.fetchTexts(q.Name)
+		mu.Lock()
+		defer mu.Unlock()
+		if changed {
+			a.markOnline()
+			a.setLang(a.lang)
+			a.rescan()
+		}
+		return map[string]any{"changed": changed}, nil
 	})
 	api("backups", func(q req) (any, error) { return a.backups(), nil })
 	api("restore", func(q req) (any, error) { return ok(a.restore(q.ID), nil) })

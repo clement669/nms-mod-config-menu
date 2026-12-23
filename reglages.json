@@ -194,6 +194,169 @@
   "IsConsumable": {
    "a": true,
    "i": true
+  },
+  "GroundRunSpeed": {
+   "i": true,
+   "s": 0.5
+  },
+  "GroundWalkSpeed": {
+   "i": true,
+   "s": 0.5
+  },
+  "JetpackFillRate": {
+   "i": true,
+   "s": 0.1
+  },
+  "JetpackFillRateMidair": {
+   "i": true,
+   "s": 0.1
+  },
+  "JetpackMaxSpeed": {
+   "i": true,
+   "s": 1.0
+  },
+  "JetpackMaxUpSpeed": {
+   "i": true,
+   "s": 1.0
+  },
+  "StaminaRate": {
+   "i": true,
+   "s": 0.1
+  },
+  "StaminaRecoveryRate": {
+   "i": true,
+   "s": 0.1
+  },
+  "UnderwaterSwimMaxSpeed": {
+   "i": true,
+   "s": 0.5
+  },
+  "LaserMiningDamageMultiplier": {
+   "i": true,
+   "s": 0.5,
+   "u": "×"
+  },
+  "ShieldRechargeRate": {
+   "i": true,
+   "s": 1.0
+  },
+  "NormalModeHazardTimeMultiplier": {
+   "i": true,
+   "s": 0.5,
+   "u": "×"
+  },
+  "MiniWarpSpeed": {
+   "i": true
+  },
+  "MiniWarpChargeTime": {
+   "i": true,
+   "s": 0.1,
+   "u": "s"
+  },
+  "HoverMinSpeed": {
+   "i": true,
+   "s": 1.0
+  },
+  "GroundHeightHard": {
+   "i": true,
+   "s": 1.0
+  },
+  "LandingMaxAngle": {
+   "i": true,
+   "s": 1.0,
+   "u": "°",
+   "min": 0.0,
+   "max": 90.0
+  },
+  "LaunchThrustersRegenTimePeriod": {
+   "i": true
+  },
+  "PulseEncounterChanceStandard": {
+   "i": true,
+   "s": 0.05,
+   "min": 0.0,
+   "max": 1.0
+  },
+  "WarpsBetweenBattles": {
+   "i": true,
+   "s": 1.0
+  },
+  "BinocScanTime": {
+   "i": true,
+   "s": 0.1,
+   "u": "s"
+  },
+  "TerrainResourceScanRange": {
+   "i": true,
+   "s": 50.0,
+   "u": "u"
+  },
+  "RefinerProductsMadeInTime": {
+   "i": true,
+   "s": 1.0
+  },
+  "RefinerSubsMadeInTime": {
+   "i": true,
+   "s": 10.0
+  },
+  "MaxRadiusForPlanetBases": {
+   "i": true,
+   "s": 100.0,
+   "u": "u"
+  },
+  "BuildingPlacementMaxDistance": {
+   "i": true,
+   "s": 5.0,
+   "u": "u"
+  },
+  "BuildingPlacementMaxConnectionLength": {
+   "i": true,
+   "s": 10.0,
+   "u": "u"
+  },
+  "FirstPersonFoV": {
+   "i": true,
+   "s": 5.0,
+   "u": "°",
+   "min": 1,
+   "max": 170
+  },
+  "ThirdPersonFoV": {
+   "i": true,
+   "s": 5.0,
+   "u": "°",
+   "min": 1,
+   "max": 170
+  },
+  "PhotoModeMaxDistance": {
+   "i": true,
+   "s": 50.0,
+   "u": "u"
+  },
+  "BobAmount": {
+   "i": true,
+   "s": 0.05,
+   "min": 0.0,
+   "max": 2.0
+  },
+  "MaxNumberOfPlayerShipsInFreighterHangar": {
+   "i": true,
+   "s": 1.0
+  },
+  "StackMultiplier": {
+   "i": true,
+   "s": 1.0,
+   "u": "×"
   }
+ },
+ "format": 1,
+ "nexus": {
+  "ultra base building": 1214,
+  "buildframe_rectum": 2197,
+  "zlights": 3397,
+  "no overseer office wind": 4896,
+  "betterbodycustomization": 4829,
+  "corvette_teleport_cable": 4893,
+  "mod_winder_hubflag": 367
  }
 }
