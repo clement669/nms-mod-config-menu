@@ -1,0 +1,32 @@
+name: Publier
+# Publie une version quand le numéro change dans update.go.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: GOOS=windows go vet .
+      - id: v
+        run: |
+          v=$(sed -n 's/^const version = "\(.*\)"$/\1/p' update.go)
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "faire=non" >> "$GITHUB_OUTPUT"; else echo "faire=oui" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.faire == 'oui'
+        run: |
+          v='${{ steps.v.outputs.v }}'
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o brut.exe .
+          npm ci --prefix build
+          node build/ressources.mjs brut.exe Reglages-Mods-NMS.exe "$v"
+          awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
+          gh release create "v$v" Reglages-Mods-NMS.exe --title "Version $v" --notes-file notes.txt

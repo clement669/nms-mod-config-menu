@@ -1,0 +1,288 @@
+package main
+
+import (
+	"crypto/rand"
+	"embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed ui
+var ui embed.FS
+
+func main() {
+	a := &App{data: dataDir()}
+	if err := os.MkdirAll(a.data, 0o755); err != nil {
+		fatal("Impossible de créer le dossier de l'outil : " + err.Error())
+		return
+	}
+	a.load()
+	if !isGame(a.cfg.Game) {
+		a.cfg.Game = findGame()
+	}
+	if !isAmumss(a.cfg.Amumss) {
+		a.cfg.Amumss = findAmumss()
+	}
+	a.saveCfg()
+
+	addr := "127.0.0.1:0"
+	if p := os.Getenv("NMSC_PORT"); p != "" {
+		addr = "127.0.0.1:" + p
+	}
+	resume := os.Getenv("NMSC_RESUME") != ""
+	ln, err := net.Listen("tcp", addr)
+	for i := 0; err != nil && resume && i < 60; i++ { // l'ancienne version libère le port
+		time.Sleep(250 * time.Millisecond)
+		ln, err = net.Listen("tcp", addr)
+	}
+	if err != nil {
+		fatal("Impossible de démarrer l'outil : " + err.Error())
+		return
+	}
+	tb := make([]byte, 24)
+	rand.Read(tb)
+	tok := hex.EncodeToString(tb)
+	if t := os.Getenv("NMSC_TOKEN"); t != "" {
+		tok = t
+	}
+	host := ln.Addr().String()
+	go cleanOld()
+	restart := make(chan string, 1)
+	var rel *Release
+
+	var mu sync.Mutex
+	var live int
+	var lmu sync.Mutex
+	lastSeen := time.Now().Add(45 * time.Second)
+
+	mux := http.NewServeMux()
+	static := func(path, file, typ string) {
+		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			b, _ := ui.ReadFile("ui/" + file)
+			w.Header().Set("Content-Type", typ)
+			w.Write(b)
+		})
+	}
+	static("/app.css", "app.css", "text/css; charset=utf-8")
+	static("/app.js", "app.js", "text/javascript; charset=utf-8")
+	static("/display.woff2", "red-hat-display-latin-wght-normal.woff2", "font/woff2")
+	static("/text.woff2", "red-hat-text-latin-wght-normal.woff2", "font/woff2")
+	static("/icon.svg", "icon.svg", "image/svg+xml")
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" || r.URL.Query().Get("t") != tok {
+			http.NotFound(w, r)
+			return
+		}
+		b, _ := ui.ReadFile("ui/index.html")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(b)
+	})
+	mux.HandleFunc("/live", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("t") != tok {
+			http.NotFound(w, r)
+			return
+		}
+		lmu.Lock()
+		live++
+		lmu.Unlock()
+		defer func() { lmu.Lock(); live--; lastSeen = time.Now(); lmu.Unlock() }()
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Cache-Control", "no-store")
+		f := w.(http.Flusher)
+		for {
+			fmt.Fprintf(w, "data: %v\n\n", gameRunning())
+			f.Flush()
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(3 * time.Second):
+			}
+		}
+	})
+	type req struct {
+		Changes          []Change
+		ID, Game, Amumss string
+		Enabled          bool
+	}
+	api := func(name string, fn func(q req) (any, error)) {
+		mux.HandleFunc("/api/"+name, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != "POST" || r.Header.Get("X-Token") != tok {
+				http.NotFound(w, r)
+				return
+			}
+			var q req
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q); err != nil {
+				http.Error(w, "requête illisible", 400)
+				return
+			}
+			if name != "version" && name != "update" {
+				mu.Lock()
+				defer mu.Unlock()
+			}
+			res, err := fn(q)
+			w.Header().Set("Content-Type", "application/json")
+			if err != nil {
+				w.WriteHeader(409)
+				e := map[string]any{"error": err.Error()}
+				if name != "version" && name != "update" {
+					e["state"] = a.rescan()
+				}
+				res = e
+			}
+			json.NewEncoder(w).Encode(res)
+		})
+	}
+	ok := func(err error, extra map[string]any) (any, error) {
+		if err != nil {
+			return nil, err
+		}
+		m := map[string]any{"state": a.rescan()}
+		for k, v := range extra {
+			m[k] = v
+		}
+		return m, nil
+	}
+	api("state", func(q req) (any, error) { return ok(nil, nil) })
+	api("save", func(q req) (any, error) {
+		if a.cur == nil {
+			return nil, errChanged
+		}
+		b, err := a.save(q.Changes)
+		return ok(err, map[string]any{"build": b})
+	})
+	api("toggle", func(q req) (any, error) { return ok(a.toggle(q.ID, q.Enabled), nil) })
+	api("allon", func(q req) (any, error) { return ok(a.allOn(), nil) })
+	api("backups", func(q req) (any, error) { return a.backups(), nil })
+	api("restore", func(q req) (any, error) { return ok(a.restore(q.ID), nil) })
+	api("paths", func(q req) (any, error) {
+		g, m := strings.Trim(strings.TrimSpace(q.Game), `"`), strings.Trim(strings.TrimSpace(q.Amumss), `"`)
+		if !isGame(g) {
+			return nil, errors.New("Ce dossier ne contient pas No Man's Sky. Choisis celui qui contient GAMEDATA et Binaries.")
+		}
+		if m != "" && !isAmumss(m) {
+			return nil, errors.New("Ce dossier ne contient pas AMUMSS. Choisis celui qui contient BUILDMOD.bat, ou laisse vide.")
+		}
+		a.cfg.Game, a.cfg.Amumss = filepath.Clean(g), m
+		return ok(a.saveCfg(), nil)
+	})
+	api("open", func(q req) (any, error) {
+		d := ""
+		switch q.ID {
+		case "mods":
+			d = a.modsDir()
+		case "copies":
+			d = filepath.Join(a.data, "copies")
+			os.MkdirAll(d, 0o755)
+		default:
+			if a.cur != nil {
+				for _, m := range a.cur.Mods {
+					if m.ID == q.ID {
+						d = m.dir
+					}
+				}
+			}
+		}
+		if d == "" {
+			return nil, errors.New("Dossier introuvable.")
+		}
+		return map[string]any{}, openFolder(d)
+	})
+	api("build", func(q req) (any, error) {
+		if !isAmumss(a.cfg.Amumss) {
+			return nil, errors.New("AMUMSS est introuvable. Indique son dossier dans la page Outil.")
+		}
+		return map[string]any{}, runBuild(a.cfg.Amumss)
+	})
+	api("play", func(q req) (any, error) { return map[string]any{}, openURL("steam://rungameid/275850") })
+
+	api("version", func(q req) (any, error) {
+		r, err := latest()
+		if err != nil {
+			return nil, err
+		}
+		rel = r
+		return map[string]any{"current": version, "latest": rel}, nil
+	})
+	api("update", func(q req) (any, error) {
+		if rel == nil || !rel.Newer {
+			return nil, errors.New("Aucune version plus récente à installer.")
+		}
+		exe, err := rel.install()
+		if err != nil {
+			return nil, err
+		}
+		restart <- exe
+		return map[string]any{}, nil
+	})
+
+	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != host {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		mux.ServeHTTP(w, r)
+	})
+	srv := &http.Server{Handler: h}
+	go srv.Serve(ln)
+	url := "http://" + host + "/?t=" + tok
+	if resume {
+		lastSeen = time.Now().Add(45 * time.Second)
+	} else if os.Getenv("NMSC_NOOPEN") == "" {
+		if err := openWindow(url, filepath.Join(a.data, "fenetre")); err != nil {
+			fatal("Impossible d'ouvrir la fenêtre : " + err.Error())
+			return
+		}
+	} else {
+		fmt.Println(url)
+		lastSeen = time.Now().Add(time.Hour)
+	}
+	// L'outil se ferme quand sa fenêtre n'est plus ouverte.
+	for {
+		select {
+		case exe := <-restart:
+			time.Sleep(400 * time.Millisecond) // laisse partir la réponse
+			srv.Close()
+			c := exec.Command(exe)
+			c.Env = append(os.Environ(), "NMSC_RESUME=1", "NMSC_PORT="+host[strings.LastIndex(host, ":")+1:], "NMSC_TOKEN="+tok)
+			if err := c.Start(); err != nil {
+				fatal("La mise à jour est installée. Relance l'outil pour l'utiliser.")
+			}
+			return
+		case <-time.After(time.Second):
+		}
+		lmu.Lock()
+		done := live == 0 && time.Since(lastSeen) > 6*time.Second
+		lmu.Unlock()
+		if done {
+			mu.Lock()
+			return
+		}
+	}
+}
+
+func (a *App) rescan() *State { a.cur = a.scan(); return a.cur }
+
+func isDir(p string) bool { s, e := os.Stat(p); return e == nil && s.IsDir() }
+func isGame(p string) bool {
+	return p != "" && isDir(filepath.Join(p, "GAMEDATA")) && isDir(filepath.Join(p, "Binaries"))
+}
+func isAmumss(p string) bool {
+	if p == "" {
+		return false
+	}
+	_, e := os.Stat(filepath.Join(p, "BUILDMOD.bat"))
+	return e == nil && isDir(filepath.Join(p, "ModScript"))
+}

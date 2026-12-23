@@ -1,0 +1,18 @@
+// Ajoute l'icône, la version et le manifeste à l'exécutable.
+import * as R from 'resedit';
+import fs from 'fs';
+const [src, dst, version] = process.argv.slice(2);
+const raw = fs.readFileSync(src);
+const pe = raw.readUInt32LE(0x3c);
+raw.writeUInt32LE(0, pe + 12); raw.writeUInt32LE(0, pe + 16);
+const exe = R.NtExecutable.from(raw), res = R.NtExecutableResource.from(exe);
+const ico = R.Data.IconFile.from(fs.readFileSync(new URL('icone.ico', import.meta.url)));
+R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, 1, 1033, ico.icons.map(i => i.data));
+const [a, b, c] = version.split('.').map(Number), v = R.Resource.VersionInfo.createEmpty();
+v.lang = 1036; v.setFileVersion(a, b, c, 0, 1036); v.setProductVersion(a, b, c, 0, 1036);
+v.setStringValues({ lang: 1036, codepage: 1200 }, { FileDescription: 'Réglages des mods No Man\u2019s Sky', ProductName: 'Réglages des mods NMS', OriginalFilename: 'Reglages-Mods-NMS.exe' });
+v.outputToResourceEntries(res.entries);
+const m = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo></assembly>';
+res.entries.push({ type: 24, id: 1, lang: 1033, codepage: 1200, bin: new TextEncoder().encode(m).buffer });
+res.outputResource(exe);
+fs.writeFileSync(dst, Buffer.from(exe.generate()));

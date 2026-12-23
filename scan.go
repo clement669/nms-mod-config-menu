@@ -1,0 +1,239 @@
+package main
+
+import (
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+//go:embed explications.json
+var dictJSON []byte
+
+type dict struct {
+	Mods    map[string]struct{ N, D string }
+	Params  map[string]dictParam
+	Objects map[string]string
+	Lights  map[string]string
+	Words   map[string]string
+}
+
+type Mod struct {
+	ID       string   `json:"id"`
+	Folder   string   `json:"folder"`
+	Name     string   `json:"name"`
+	Desc     string   `json:"desc"`
+	Enabled  bool     `json:"enabled"`
+	Listed   bool     `json:"listed"` // connu de GCMODSETTINGS
+	Order    int      `json:"order"`
+	Tool     bool     `json:"tool"`
+	Empty    bool     `json:"empty"`
+	Vortex   bool     `json:"vortex"`
+	Script   string   `json:"script,omitempty"`
+	Files    int      `json:"files"`
+	Content  int      `json:"content"` // valeurs non affichées
+	Conflict []string `json:"conflicts,omitempty"`
+	Params   []*Param `json:"params"`
+
+	dir      string
+	replaces []string
+}
+
+type State struct {
+	Game      string `json:"game"`
+	Amumss    string `json:"amumss"`
+	Found     bool   `json:"found"`
+	AllOff    bool   `json:"allOff"`
+	Running   bool   `json:"running"`
+	Mods      []*Mod `json:"mods"`
+	HasScript bool   `json:"hasScript"`
+
+	params map[string]*Param
+}
+
+func (a *App) modsDir() string { return filepath.Join(a.cfg.Game, "GAMEDATA", "MODS") }
+func (a *App) settingsFile() string {
+	return filepath.Join(a.cfg.Game, "Binaries", "SETTINGS", "GCMODSETTINGS.MXML")
+}
+
+var entryRe = regexp.MustCompile(`(?s)<Property name="Data" value="GcModSettingsInfo".*?<Property name="Name" value="([^"]*)".*?<Property name="ModPriority" value="(\d+)".*?<Property name="Enabled" value="(\w+)"`)
+
+func (a *App) scan() *State {
+	s := &State{Game: a.cfg.Game, Amumss: a.cfg.Amumss, Mods: []*Mod{}, params: map[string]*Param{}, Running: gameRunning()}
+	ents, err := os.ReadDir(a.modsDir())
+	if a.cfg.Game == "" || err != nil {
+		return s
+	}
+	s.Found = true
+	type info struct {
+		on    bool
+		order int
+	}
+	reg := map[string]info{}
+	if b, err := os.ReadFile(a.settingsFile()); err == nil {
+		s.AllOff = strings.Contains(string(b), `name="DisableAllMods" value="true"`)
+		for _, m := range entryRe.FindAllSubmatch(b, -1) {
+			var o int
+			fmt.Sscan(string(m[2]), &o)
+			reg[strings.ToUpper(unxml(string(m[1])))] = info{string(m[3]) == "true", o}
+		}
+	}
+	vortex, _ := os.ReadFile(filepath.Join(a.modsDir(), "vortex.deployment.json"))
+	vtxt := strings.ToLower(string(vortex))
+	scripts := a.scripts()
+	s.HasScript = len(scripts) > 0
+	for _, e := range ents {
+		if !e.IsDir() || strings.EqualFold(e.Name(), "EXPORTED") {
+			continue
+		}
+		m := &Mod{ID: sum([]byte(e.Name()))[:12], Folder: e.Name(), dir: filepath.Join(a.modsDir(), e.Name()), Params: []*Param{}}
+		in, ok := reg[strings.ToUpper(e.Name())]
+		m.Listed, m.Enabled, m.Order = ok, in.on || !ok, in.order
+		m.Tool = strings.Contains(strings.ToUpper(e.Name()), "AMUMSS_E")
+		q, _ := json.Marshal(e.Name())
+		m.Vortex = strings.Contains(vtxt, strings.ToLower(strings.Trim(string(q), `"`))+`\\`)
+		a.readMod(m, scripts)
+		s.Mods = append(s.Mods, m)
+	}
+	owner := map[string]*Mod{}
+	for _, m := range s.Mods {
+		if !m.Enabled || m.Tool {
+			continue
+		}
+		for _, f := range m.replaces {
+			if o := owner[f]; o != nil && o != m {
+				m.Conflict = append(m.Conflict, o.Name+" : "+f)
+				o.Conflict = append(o.Conflict, m.Name+" : "+f)
+			}
+			owner[f] = m
+		}
+	}
+	for _, m := range s.Mods {
+		for i, p := range m.Params {
+			p.ID = fmt.Sprintf("%s-%d", m.ID, i)
+			bk := m.Folder + "|" + p.key
+			if v, ok := a.st.Orig[bk]; ok {
+				p.Orig = v
+			} else {
+				p.Orig = p.Value
+				a.st.Orig[bk] = p.Value
+				a.dirty = true
+			}
+			s.params[p.ID] = p
+		}
+	}
+	sort.SliceStable(s.Mods, func(i, j int) bool { return strings.ToLower(s.Mods[i].Name) < strings.ToLower(s.Mods[j].Name) })
+	a.saveState()
+	return s
+}
+
+func (a *App) scripts() map[string]string {
+	r := map[string]string{}
+	if a.cfg.Amumss == "" {
+		return r
+	}
+	root := filepath.Join(a.cfg.Amumss, "ModScript")
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		n := strings.ToLower(d.Name())
+		if d.IsDir() && (strings.HasPrefix(n, "disabled") || n == "modhelperscripts" || n == "globalmefti") {
+			return filepath.SkipDir
+		}
+		if !d.IsDir() && strings.HasSuffix(n, ".lua") {
+			r[n] = p
+		}
+		return nil
+	})
+	return r
+}
+
+func (a *App) readMod(m *Mod, scripts map[string]string) {
+	low := strings.ToLower(m.Folder)
+	m.Name = strings.Trim(m.Folder, "!~_ ")
+	for k, v := range a.d.Mods {
+		if strings.Contains(low, k) {
+			m.Name, m.Desc = v.N, v.D
+		}
+	}
+	var exml []*Param
+	filepath.WalkDir(m.dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		n := strings.ToLower(d.Name())
+		if strings.HasPrefix(n, "__folder_managed") || strings.HasSuffix(n, ".bak") {
+			return nil
+		}
+		m.Files++
+		rel, _ := filepath.Rel(m.dir, p)
+		switch {
+		case strings.HasSuffix(n, ".lua"):
+			if s := scripts[n]; s != "" {
+				m.Script = s
+			}
+		case strings.HasSuffix(n, ".mbin"):
+			m.replaces = append(m.replaces, strings.ToUpper(filepath.ToSlash(rel)))
+		case strings.HasSuffix(n, ".exml") && !m.Tool:
+			b := readSmall(p)
+			if b == nil {
+				m.Content += 1000
+				return nil
+			}
+			ps, c := parseEXML(p, b)
+			if ps == nil {
+				m.Content += c
+			}
+			ps, c = a.d.sortParams(ps)
+			m.Content += c
+			h := sum(b)
+			for _, x := range ps {
+				x.sha = h
+			}
+			exml = append(exml, ps...)
+		}
+		return nil
+	})
+	m.Empty = m.Files == 0
+	m.Params = append(m.Params, exml...)
+	if m.Script != "" {
+		if b, err := os.ReadFile(m.Script); err == nil {
+			ps, desc := parseLua(m.Script, b)
+			if m.Desc == "" {
+				m.Desc = desc
+			}
+			h := sum(b)
+			for _, p := range ps {
+				p.sha = h
+				tw := false
+				for _, x := range exml {
+					if x.Name == p.Name && x.base == p.base && x.Group == "" {
+						x.twins, x.Twin, tw = append(x.twins, p), true, true
+						if x.Comment == "" {
+							x.Comment = p.Comment
+						}
+					}
+				}
+				if !tw {
+					m.Params = append(m.Params, p)
+				}
+			}
+		}
+	}
+	for _, p := range m.Params {
+		a.d.describe(p)
+		for _, t := range p.twins {
+			t.Label = p.Label
+		}
+	}
+}
+
+func unxml(s string) string {
+	return strings.NewReplacer("&lt;", "<", "&gt;", ">", "&quot;", `"`, "&apos;", "'", "&amp;", "&").Replace(s)
+}
