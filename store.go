@@ -19,14 +19,23 @@ type App struct {
 	cfg  struct {
 		Game, Amumss, Lang string
 		Folded             bool // liste des mods sans réglage repliée
+		Win                WinPos
 	}
 	bld  builder
+	want Choice
+	own  bool // la lecture en cours suit une écriture de l'outil
 	st   struct{ Orig map[string]string }
 	d    dict
 	lang string
 
 	dirty bool
 	cur   *State
+}
+
+// WinPos est la taille de la fenêtre, mesurée à 100 %.
+type WinPos struct {
+	W, H int
+	Max  bool
 }
 
 type Backup struct {
@@ -45,6 +54,7 @@ func (a *App) load() {
 	if b, err := os.ReadFile(filepath.Join(a.data, "origine.json")); err == nil {
 		json.Unmarshal(b, &a.st.Orig)
 	}
+	a.loadChoices()
 	a.setLang(a.cfg.Lang)
 	if a.st.Orig == nil {
 		a.st.Orig = map[string]string{}
@@ -210,7 +220,12 @@ func (a *App) restore(id string) error {
 			}
 			files[p] = c
 		}
-		return a.commit(T("bk_restore"), []string{T("bk_restore_l", "t", b.Title)}, files)
+		before := a.rescan()
+		if err := a.commit(T("bk_restore"), []string{T("bk_restore_l", "t", b.Title)}, files); err != nil {
+			return err
+		}
+		a.afterOwn(before)
+		return nil
 	}
 	return errors.New(T("e_nobackup"))
 }
@@ -295,7 +310,16 @@ func (a *App) save(ch []Change) (bool, error) {
 		ts = append(ts, t)
 	}
 	sort.Strings(ts)
-	return build, a.commit(strings.Join(ts, ", "), lines, files)
+	if err := a.commit(strings.Join(ts, ", "), lines, files); err != nil {
+		return false, err
+	}
+	for _, c := range ch {
+		p := a.cur.params[c.ID]
+		if v, err := checkValue(p, c.Value); err == nil && v != p.Value {
+			a.remember(p, v)
+		}
+	}
+	return build, a.saveChoices()
 }
 
 func showP(p *Param, v string) string {

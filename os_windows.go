@@ -148,7 +148,7 @@ func killTree(c *exec.Cmd) {
 	k.Run()
 }
 
-func openWindow(u, profile string) error {
+func openEdge(u, profile string) error {
 	for _, v := range []string{"ProgramFiles(x86)", "ProgramFiles"} {
 		e := filepath.Join(os.Getenv(v), "Microsoft", "Edge", "Application", "msedge.exe")
 		if _, err := os.Stat(e); err == nil {

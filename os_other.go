@@ -28,6 +28,9 @@ func buildCmd(dir string, opts []string) *exec.Cmd {
 	c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	return c
 }
-func killTree(c *exec.Cmd)         { syscall.Kill(-c.Process.Pid, syscall.SIGKILL) }
-func runBuild(string) error        { return nil }
-func openWindow(_, _ string) error { return nil }
+func killTree(c *exec.Cmd)                           { syscall.Kill(-c.Process.Pid, syscall.SIGKILL) }
+func runBuild(string) error                          { return nil }
+func openEdge(_, _ string) error                     { return nil }
+func hasWebView() bool                               { return false }
+func closeWindow()                                   {}
+func runWindow(string, string, WinPos, func(WinPos)) {}

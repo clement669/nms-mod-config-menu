@@ -164,6 +164,11 @@ func main() {
 		return ok(err, map[string]any{"build": b})
 	})
 	api("toggle", func(q req) (any, error) { return ok(a.toggle(q.ID, q.Enabled), nil) })
+	api("keep", func(q req) (any, error) { return ok(a.keep(q.ID, q.Enabled), nil) })
+	api("reapply", func(q req) (any, error) {
+		b, n, err := a.reapply(!q.Enabled)
+		return ok(err, map[string]any{"build": b, "skipped": n})
+	})
 	api("allon", func(q req) (any, error) { return ok(a.allOn(), nil) })
 	api("lang", func(q req) (any, error) {
 		if q.ID != "" {
@@ -282,10 +287,16 @@ func main() {
 	srv := &http.Server{Handler: h}
 	go srv.Serve(ln)
 	url := "http://" + host + "/?t=" + tok
-	if resume {
+	own := os.Getenv("NMSC_NOOPEN") == "" && hasWebView()
+	if v := os.Getenv("NMSC_RESUME"); v != "" && v != "window" {
+		own = false // mise à jour depuis une ancienne version : sa fenêtre Edge est déjà ouverte
+	}
+	if own {
+		live = 1 // la fenêtre décide elle-même de la fin
+	} else if resume {
 		lastSeen = time.Now().Add(45 * time.Second)
 	} else if os.Getenv("NMSC_NOOPEN") == "" {
-		if err := openWindow(url, filepath.Join(a.data, "fenetre")); err != nil {
+		if err := openEdge(url, filepath.Join(a.data, "fenetre")); err != nil {
 			fatal(T("f_start", "e", err.Error()))
 			return
 		}
@@ -293,30 +304,54 @@ func main() {
 		fmt.Println(url)
 		lastSeen = time.Now().Add(time.Hour)
 	}
+	stop := func() {
+		a.bld.cancel()
+		mu.Lock()
+	}
 	// L'outil se ferme quand sa fenêtre n'est plus ouverte.
-	for {
-		select {
-		case exe := <-restart:
-			a.bld.cancel()
-			time.Sleep(400 * time.Millisecond) // laisse partir la réponse
-			srv.Close()
-			c := exec.Command(exe)
-			c.Env = append(os.Environ(), "NMSC_RESUME=1", "NMSC_PORT="+host[strings.LastIndex(host, ":")+1:], "NMSC_TOKEN="+tok)
-			if err := c.Start(); err != nil {
-				fatal(T("upd_done_p"))
+	wait := func() {
+		for {
+			select {
+			case exe := <-restart:
+				a.bld.cancel()
+				resumed := "1"
+				if own {
+					resumed = "window"
+				}
+				time.Sleep(400 * time.Millisecond) // laisse partir la réponse
+				srv.Close()
+				c := exec.Command(exe)
+				c.Env = append(os.Environ(), "NMSC_RESUME="+resumed, "NMSC_PORT="+host[strings.LastIndex(host, ":")+1:], "NMSC_TOKEN="+tok)
+				if err := c.Start(); err != nil {
+					fatal(T("upd_done_p"))
+				}
+				if own {
+					closeWindow()
+				}
+				return
+			case <-time.After(time.Second):
 			}
-			return
-		case <-time.After(time.Second):
-		}
-		lmu.Lock()
-		done := live == 0 && time.Since(lastSeen) > 6*time.Second
-		lmu.Unlock()
-		if done {
-			a.bld.cancel()
-			mu.Lock()
-			return
+			lmu.Lock()
+			done := live == 0 && time.Since(lastSeen) > 6*time.Second
+			lmu.Unlock()
+			if done {
+				stop()
+				return
+			}
 		}
 	}
+	if !own {
+		wait()
+		return
+	}
+	go wait()
+	runWindow(url, filepath.Join(a.data, "fenetre2"), a.cfg.Win, func(p WinPos) {
+		mu.Lock()
+		a.cfg.Win = p
+		a.saveCfg()
+		mu.Unlock()
+	})
+	stop()
 }
 
 func (a *App) rescan() *State { a.cur = a.scan(); return a.cur }

@@ -24,6 +24,8 @@ type Mod struct {
 	Vortex   bool     `json:"vortex"`
 	Script   string   `json:"script,omitempty"`
 	Files    int      `json:"files"`
+	Lost     int      `json:"lost"`    // réglages à remettre
+	Gone     int      `json:"gone"`    // réglages que le mod ne propose plus
 	Content  int      `json:"content"` // valeurs non affichées
 	Conflict []string `json:"conflicts,omitempty"`
 	Params   []*Param `json:"params"`
@@ -102,17 +104,10 @@ func (a *App) scan() *State {
 			owner[f] = m
 		}
 	}
+	a.compare(s.Mods)
 	for _, m := range s.Mods {
 		for i, p := range m.Params {
 			p.ID = fmt.Sprintf("%s-%d", m.ID, i)
-			bk := m.Folder + "|" + p.key
-			if v, ok := a.st.Orig[bk]; ok {
-				p.Orig = v
-			} else {
-				p.Orig = p.Value
-				a.st.Orig[bk] = p.Value
-				a.dirty = true
-			}
 			s.params[p.ID] = p
 		}
 	}

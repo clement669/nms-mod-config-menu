@@ -106,8 +106,9 @@ function lens(p){
   document.querySelectorAll('.row.cur').forEach(x=>x!==r&&x.classList.remove('cur'));r.classList.add('cur');lensP=p;
   const lim=!p.neg&&p.min!=null&&p.max!=null&&p.max<100000?[el('dt',{},t('range')),el('dd',{},t('range_v',{a:fr(String(p.min)),b:fr(String(p.max))}))]:[];
   L.replaceChildren(...[el('h4',{},p.label),el('p',{},p.help),(p.auto||p.guess)&&el('p',{class:'auto'},t(p.auto?'guess_auto':'guess_inf')),
-    el('dl',{},el('dt',{},t('at_start')),el('dd',{},fr(out(p,p.orig))),p.game&&[el('dt',{},t('no_mod')),el('dd',{},fr(p.game))],lim,el('dt',{},t('tech_name')),el('dd',{},p.name),p.comment&&[el('dt',{},t('author_note')),el('dd',{lang:'en'},p.comment)]),
-    !same(p,val(p),p.orig)&&el('button',{class:'link',onclick:()=>{edits.set(p.id,p.orig);if(same(p,p.orig,p.value))edits.delete(p.id);bad.delete(p.id);r.replaceWith(row(p,r.dataset.m));render(true);lens(p)}},t('reset'))].filter(Boolean));
+    el('dl',{},el('dt',{},t('at_start')),el('dd',{},fr(out(p,p.orig))),p.game&&[el('dt',{},t('no_mod')),el('dd',{},fr(p.game))],p.lost&&[el('dt',{},t('your_value')),el('dd',{},fr(out(p,p.lost)))],lim,el('dt',{},t('tech_name')),el('dd',{},p.name),p.comment&&[el('dt',{},t('author_note')),el('dd',{lang:'en'},p.comment)]),
+    !same(p,val(p),p.orig)&&el('button',{class:'link',onclick:()=>{edits.set(p.id,p.orig);if(same(p,p.orig,p.value))edits.delete(p.id);bad.delete(p.id);r.replaceWith(row(p,r.dataset.m));render(true);lens(p)}},t('reset')),
+    !edits.has(p.id)&&!p.lost&&el('div',{class:'keep'},p.kept&&el('span',{},t('keep_yes')),el('button',{class:'link',onclick:async()=>{if(await api('keep',{id:p.id,enabled:!p.kept}))render(true)}},t(p.kept?'keep_off':'keep_on')))].filter(Boolean));
   L.hidden=false;
   if(matchMedia('(max-width:1080px)').matches){if(r.nextSibling!==L)r.after(L);return}
   if(L.parentNode!==sh)sh.append(L);
@@ -209,6 +210,17 @@ function buildPage(){
     el('div',{class:'acts'},any?go:null,el('button',{class:'plain',onclick:leaveBuild},t(any?'rb_leave':'go_mods')))];
 }
 
+// Après la mise à jour d'un mod : remettre les choix du joueur, ou accepter les nouveaux.
+function lostNote(){
+  const l=S.mods.filter(m=>m.lost),g=S.mods.filter(m=>m.gone),sum=(x,k)=>x.reduce((n,m)=>n+m[k],0),names=x=>x.map(m=>m.name).join(', ');
+  if(!l.length&&!g.length)return null;
+  const go=on=>async()=>{
+    if(edits.size)return toast(t('lost_first'),{err:true});
+    const r=await api('reapply',{enabled:on});if(!r)return;render(true);
+    if(on&&l.length)toast(t('lost_done')+(r.skipped?' '+tn('lost_skip',r.skipped):'')+(r.build?' '+t('saved_build'):''),r.build?{act:[t('run_amumss'),build]}:{})};
+  const say=[l.length&&tn('lost',sum(l,'lost'),{m:names(l)}),g.length&&tn('gone',sum(g,'gone'),{m:names(g)})].filter(Boolean).join(' ');
+  return note(say,el('div',{class:'two'},l.length?[el('button',{class:'plain',onclick:go(true)},t('lost_apply')),el('button',{class:'link',onclick:go(false)},t('lost_forget'))]:el('button',{class:'plain',onclick:go(false)},t('gone_ok'))));
+}
 function searchPage(){
   const w=norm(q).split(/\s+/).filter(Boolean),res=[],mods=[];
   for(const m of S.mods){if(w.every(x=>norm(m.name+' '+m.folder).includes(x)))mods.push(m);for(const p of m.params)if(w.every(x=>norm([p.label,p.name,p.group,p.help,m.name].join(' ')).includes(x)))res.push([m,p])}
@@ -265,7 +277,7 @@ function render(keep){
   if(!S.found&&view==='mod')view='paths';
   const all=S.allOff&&view==='mod'?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
   if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='build'){if(job)page(buildPage());watch()}
-  else{const m=S.mods.find(m=>m.id===cur);m?page(all,modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
+  else{const m=S.mods.find(m=>m.id===cur);m?page(all,lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
   if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`)||document.querySelector('.sheet .row');
   if(f&&f.offsetParent){const p=param(f.dataset.p);if(p)lens(p)}
@@ -286,12 +298,25 @@ addEventListener('resize',()=>lensP&&lens(lensP));
 new EventSource('/live?t='+T).onmessage=e=>{const r=e.data==='true';if(S&&r!==running){running=S.running=r;if(!r&&!edits.size)api('state').then(()=>render(true));else render(true)}};
 // Après un build AMUMSS, les fichiers ont changé : relire au retour dans la fenêtre.
 addEventListener('focus',()=>{if(S&&!edits.size&&view==='mod'&&!q)api('state').then(()=>{if(!edits.size&&!document.activeElement?.closest?.('.row'))render(true)})});
+// Dans sa propre fenêtre, l'outil remplace le bandeau de Windows par le sien.
+const host=window.chrome?.webview;
+const name=(id,k)=>{const b=$('#'+id);b.setAttribute('aria-label',t(k));b.title=t(k)};
+if(host){
+  const say=m=>host.postMessage(m),bar=$('#top');bar.hidden=false;document.body.classList.add('own');
+  $('#wmin').onclick=()=>say('min');$('#wmax').onclick=()=>say('max');$('#wclose').onclick=()=>say('close');
+  bar.addEventListener('mousedown',e=>{
+    if(e.button||e.target.closest('button'))return;e.preventDefault();
+    say(e.clientY<5&&!bar.classList.contains('max')?'top':e.detail===2?'max':'drag')});
+  bar.addEventListener('mousemove',e=>{bar.style.cursor=e.clientY<5&&!e.target.closest('button')&&!bar.classList.contains('max')?'ns-resize':''});
+  window.onMax=on=>{bar.classList.toggle('max',on);$('#wmax path').setAttribute('d',on?'M4 4V1.5h6.5V8H8M1.5 4H8v6.5H1.5z':'M2 2h8v8H2z');name('wmax',on?'win_restore':'win_max')};
+}
 // Une langue par fichier dans lang/ ; sans choix, l'outil suit celle de Windows.
 async function setLang(id){
   const r=await api('lang',id?{id}:{});if(!r)return false;
   U=r.ui;LANG=r.lang;folded=r.folded;LANGS=r.langs;document.documentElement.lang=LANG;
   $('#q').placeholder=t('search_ph');$('#q').setAttribute('aria-label',t('search_label'));
   $('[data-view=history]').textContent=t('history');$('[data-view=paths]').textContent=t('tool');
+  for(const[i,k]of[['wmin','win_min'],['wmax','win_max'],['wclose','win_close']])name(i,k);
   $('#undo').textContent=t('undo');$('#save').textContent=t('save');
   if(ver)$('#upd').textContent=t('upd_install',{v:ver.latest.version});
   return true;

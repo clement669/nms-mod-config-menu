@@ -33,9 +33,11 @@ type Param struct {
 	Min      *float64 `json:"min,omitempty"`
 	Max      *float64 `json:"max,omitempty"`
 	Step     float64  `json:"step,omitempty"`
-	Source   string   `json:"source"` // exml ou lua
-	Twin     bool     `json:"twin"`   // aussi présent dans le script AMUMSS
-	Neg      bool     `json:"neg"`    // consommation : négative dans le fichier, positive à l'écran
+	Source   string   `json:"source"`         // exml ou lua
+	Twin     bool     `json:"twin"`           // aussi présent dans le script AMUMSS
+	Lost     string   `json:"lost,omitempty"` // choix du joueur effacé par une mise à jour
+	Kept     bool     `json:"kept"`
+	Neg      bool     `json:"neg"` // consommation : négative dans le fichier, positive à l'écran
 
 	path, sha, base, key string
 	start, end           int
