@@ -20,11 +20,13 @@ $g = "$env:TEMP\jeu"; $m = "$g\GAMEDATA\MODS\0-Ultra Base Building\GLOBALS"
 New-Item -ItemType Directory -Force $m, "$g\Binaries\SETTINGS", "$env:LOCALAPPDATA\NMSModConfig" | Out-Null
 '<Data template="cGcDebugOptions"><Property name="DisableBaseBuildingLimits" value="true" /><Property name="BaseDownloadTimeout" value="120.000000" /><Property name="DisableBasePowerRequirements" value="false" /></Data>' | Set-Content "$m\GCDEBUGOPTIONS.GLOBAL.EXML"
 @{ Game = $g; Lang = 'fr' } | ConvertTo-Json | Set-Content -Encoding ascii "$env:LOCALAPPDATA\NMSModConfig\config.json"
-$p = Start-Process -PassThru $args[0]
+$p = Start-Process -PassThru $args[0] -RedirectStandardError "$env:TEMP\err.txt" -RedirectStandardOutput "$env:TEMP\out.txt"
 $h = [IntPtr]::Zero
 foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', 'NMS Mod Config Menu'); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
 if ($h -eq 0) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle; throw 'pas de fenêtre' }
-Start-Sleep 4
+foreach ($i in 1..8) { Start-Sleep 3; $n = (Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count; $k = (Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | Group-Object State | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '; "t$($i*3) webview=$n reseau=$k" }
+Get-Content "$env:TEMP\err.txt", "$env:TEMP\out.txt" | Select-Object -First 40
+Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ForEach-Object { 'CMD ' + $_.CommandLine.Substring(0, [Math]::Min(330, $_.CommandLine.Length)) }
 function Rect { $r = New-Object W+R; [void][W]::GetWindowRect($h, [ref]$r); $r }
 function Shot($n) {
   $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object System.Drawing.Bitmap $s.Width, $s.Height
