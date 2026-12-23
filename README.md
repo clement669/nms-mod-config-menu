@@ -24,7 +24,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 1. Download the `.exe` file from the [latest release](https://github.com/clement669/nms-mod-config-menu/releases/latest) and put it in a folder of your own, such as Documents.
 2. Open it. If it can't find the game, it asks you for the folder.
 3. Pick a mod, change what you like, then click Save.
-4. Start the game. Changes apply the next time it launches.
+4. Launch the game and enjoy! Your changes are already in place.
 
 **Do I need anything else?** Not for most mods. Only mods that come as scripts need [AMUMSS](https://github.com/HolterPhylo/AMUMSS), a free tool made by other people that you download separately. If you don't have any, you can ignore it.
 
@@ -48,4 +48,4 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ---
 
-Unofficial project, not affiliated with Hello Games. Fonts: Red Hat Display and Red Hat Text, SIL Open Font License.
+Unofficial project, not affiliated with Hello Games. Fonts: Red Hat Display and Red Hat Text, SIL Open Font License. Smooth scrolling: Lenis, MIT License.

@@ -2,7 +2,7 @@ name: Publier
 # Publie une version quand le numéro change dans update.go.
 on:
   push:
-    branches: [main, essai]
+    branches: [main]
 permissions:
   contents: write
 jobs:

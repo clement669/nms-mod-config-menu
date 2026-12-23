@@ -259,7 +259,7 @@ function pathsPage(){
     el('div',{style:'margin-top:22px'},el('button',{class:'primary',onclick:async()=>{if(await api('paths',{game:g.value,amumss:a.value})){toast(t('paths_saved'));first();render()}}},t('paths_save'))),
     el('h2',{class:'t'},t('updates_h')),el('p',{class:'lead'},(ver?t('upd_using',{v:ver.current})+' ':'')+t('upd_info')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>checkUpdate(true)},t('upd_check')))];
 }
-const page=(...c)=>$('#view').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat().filter(Boolean)));
+const page=(...c)=>$('#view').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat(9).filter(Boolean)));
 function render(keep){
   if(!S)return;const top=$('#main').scrollTop;sidebar();bar();
   if(!S.found&&view==='mod')view='paths';

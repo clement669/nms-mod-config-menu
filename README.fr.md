@@ -24,7 +24,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 1. Télécharge le fichier `.exe` de la [dernière version](https://github.com/clement669/nms-mod-config-menu/releases/latest) et range-le dans un dossier à toi, comme Documents.
 2. Ouvre-le. S'il ne trouve pas le jeu, il te demande son dossier.
 3. Choisis un mod, change ce que tu veux, puis clique sur Enregistrer.
-4. Lance le jeu. Les changements s'appliquent à son prochain démarrage.
+4. Lance le jeu et profite ! Tes changements sont déjà en place.
 
 **Faut-il autre chose ?** Pas pour la plupart des mods. Seuls ceux fournis en script ont besoin d'[AMUMSS](https://github.com/HolterPhylo/AMUMSS), un outil gratuit, fait par d'autres, à télécharger à part. Si tu n'en as pas, tu peux l'ignorer.
 
@@ -48,4 +48,4 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ---
 
-Projet non officiel, sans lien avec Hello Games. Polices : Red Hat Display et Red Hat Text, sous licence SIL Open Font License.
+Projet non officiel, sans lien avec Hello Games. Polices : Red Hat Display et Red Hat Text, sous licence SIL Open Font License. Défilement : Lenis, sous licence MIT.
