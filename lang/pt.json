@@ -191,7 +191,10 @@
   "your_value": "Sua escolha",
   "keep_on": "Manter após uma atualização",
   "keep_yes": "Será mantida após uma atualização",
-  "keep_off": "Não manter mais"
+  "keep_off": "Não manter mais",
+  "look_h": "Aparência",
+  "cursor_l": "Ponteiro da ferramenta",
+  "cursor_p": "Desative para usar o ponteiro do Windows."
  },
  "mods": {
   "ultra base building": "Adiciona 919 itens de decoração (criaturas, plantas, rochas, construções) nas abas UBB do menu de construção. Também controla a energia e os limites das bases.",

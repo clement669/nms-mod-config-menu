@@ -85,9 +85,9 @@ func closeWindow() { pPostMessage.Call(window, wmClose, 0, 0) }
 // runWindow affiche la fenêtre et rend la main quand elle est fermée.
 func runWindow(url, data string, pos WinPos, save func(WinPos)) {
 	dark := dword(syscall.HKEY_CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, "AppsUseLightTheme", 1) == 0
-	bg := [3]uint8{0xe6, 0xee, 0xeb}
+	bg := [3]uint8{0x12, 0x3b, 0x40}
 	if dark {
-		bg = [3]uint8{0x17, 0x28, 0x2c}
+		bg = [3]uint8{0x0f, 0x2f, 0x34}
 	}
 
 	cr := edge.NewChromium()

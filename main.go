@@ -79,6 +79,9 @@ func main() {
 	static("/app.js", "app.js", "text/javascript; charset=utf-8")
 	static("/display.woff2", "red-hat-display-latin-wght-normal.woff2", "font/woff2")
 	static("/text.woff2", "red-hat-text-latin-wght-normal.woff2", "font/woff2")
+	for _, n := range []string{"pointeur", "pointeur-lien", "pointeur-clic"} {
+		static("/"+n+".svg", n+".svg", "image/svg+xml")
+	}
 	static("/icon.svg", "icon.svg", "image/svg+xml")
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" || r.URL.Query().Get("t") != tok {
@@ -178,10 +181,14 @@ func main() {
 				return nil, explain(err, "config.json")
 			}
 		}
-		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded})
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded, "plain": a.cfg.PlainCursor})
 	})
 	api("fold", func(q req) (any, error) {
 		a.cfg.Folded = q.Enabled
+		return map[string]any{}, a.saveCfg()
+	})
+	api("cursor", func(q req) (any, error) {
+		a.cfg.PlainCursor = !q.Enabled
 		return map[string]any{}, a.saveCfg()
 	})
 	api("backups", func(q req) (any, error) { return a.backups(), nil })

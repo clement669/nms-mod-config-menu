@@ -191,7 +191,10 @@
   "your_value": "Tu elección",
   "keep_on": "Conservar tras una actualización",
   "keep_yes": "Se conservará tras una actualización",
-  "keep_off": "Dejar de conservar"
+  "keep_off": "Dejar de conservar",
+  "look_h": "Apariencia",
+  "cursor_l": "Puntero de la herramienta",
+  "cursor_p": "Desactívalo para usar el puntero de Windows."
  },
  "mods": {
   "ultra base building": "Añade 919 objetos decorativos (criaturas, plantas, rocas, edificios) en las pestañas UBB del menú de construcción. También controla la electricidad y los límites de las bases.",

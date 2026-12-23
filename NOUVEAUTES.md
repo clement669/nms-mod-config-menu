@@ -1,5 +1,21 @@
 # Nouveautés
 
+## 1.5.0
+
+### English
+
+- Your settings survive mod updates. When an update resets them, the tool tells you and puts them back in one click. You can also choose to keep any value from its explanation bubble.
+- The tool now has its own window: no Windows title bar, rounded corners on Windows 11, and it stays pinned to the taskbar. If you update from an older version, close the tool and open it again to see it.
+- A pointer of its own, which you can turn off on the "This tool" page.
+- Hold + or − to change a value quickly. Smoother transitions and many small finishing touches.
+
+### Français
+
+- Tes réglages survivent aux mises à jour des mods. Quand l'une d'elles les efface, l'outil te prévient et les remet en un clic. Tu peux aussi choisir de conserver n'importe quelle valeur depuis sa bulle d'explication.
+- L'outil a maintenant sa propre fenêtre : sans bandeau Windows, avec des coins arrondis sous Windows 11, et elle reste épinglée à la barre des tâches. Si tu viens d'une ancienne version, ferme l'outil et rouvre-le pour la voir.
+- Un pointeur à lui, que tu peux désactiver sur la page « Outil ».
+- Garde + ou − enfoncé pour changer vite une valeur. Des transitions plus douces et beaucoup de petites finitions.
+
 ## 1.4.0
 
 ### English

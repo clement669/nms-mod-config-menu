@@ -14,6 +14,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Il explique les réglages.** Survole-en un pour lire à quoi il sert, sa valeur de départ et, quand elle est connue, sa valeur sans mod. Si l'outil devine seulement d'après le nom, il le dit.
 - **Il active ou désactive un mod** d'un clic, sans rien supprimer.
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
+- **Il conserve tes réglages** quand un mod est mis à jour. Si la mise à jour les efface, un clic suffit pour les remettre.
 - **Il te prévient** quand deux mods remplacent le même fichier, ou quand le jeu a désactivé tous tes mods.
 - **Il recrée les mods en script à ta place.** Certains mods sont fournis en script pour AMUMSS. L'outil le lance en arrière-plan, montre l'avancement, puis te laisse choisir ce qu'il installe.
 - **Il parle ta langue** : français, anglais, espagnol, portugais et allemand.
@@ -40,7 +41,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ## Bon à savoir
 
-- Il règle les mods, il ne les télécharge pas et ne les installe pas. Il fonctionne avec Vortex comme avec les mods installés à la main. Si Vortex réinstalle un mod, ses réglages redeviennent ceux de l'auteur.
+- Il règle les mods, il ne les télécharge pas et ne les installe pas. Il fonctionne avec Vortex comme avec les mods installés à la main.
 - Certains mods n'ont rien à régler, comme un nouveau modèle ou une couleur. Ils sont listés pour que tu puisses les activer ou les désactiver.
 - Les mods livrés en fichiers `.pak` ou `.MBIN` ne sont pas lisibles : leurs réglages n'apparaissent pas.
 - Avec AMUMSS, tous tes scripts actifs sont recréés à chaque fois, ce qui peut prendre quelques minutes. Rien n'entre dans le jeu sans ton accord.
@@ -48,4 +49,4 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ---
 
-Projet non officiel, sans lien avec Hello Games. Polices : Red Hat Display et Red Hat Text, sous licence SIL Open Font License. Défilement : Lenis, sous licence MIT.
+Projet non officiel, sans lien avec Hello Games. Polices : Red Hat Display et Red Hat Text, sous licence SIL Open Font License. Défilement : Lenis, fenêtre : go-webview2, sous licence MIT.

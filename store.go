@@ -19,6 +19,7 @@ type App struct {
 	cfg  struct {
 		Game, Amumss, Lang string
 		Folded             bool // liste des mods sans réglage repliée
+		PlainCursor        bool // pointeur de Windows
 		Win                WinPos
 	}
 	bld  builder

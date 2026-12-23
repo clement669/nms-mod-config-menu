@@ -191,7 +191,10 @@
   "your_value": "Your choice",
   "keep_on": "Keep after an update",
   "keep_yes": "Will be kept after an update",
-  "keep_off": "Stop keeping"
+  "keep_off": "Stop keeping",
+  "look_h": "Appearance",
+  "cursor_l": "Tool pointer",
+  "cursor_p": "Turn it off to use the Windows pointer."
  },
  "mods": {
   "ultra base building": "Adds 919 decoration items (creatures, plants, rocks, buildings) in the UBB tabs of the build menu. It also controls base power and limits.",

@@ -191,7 +191,10 @@
   "your_value": "Ton choix",
   "keep_on": "Conserver après une mise à jour",
   "keep_yes": "Sera conservé après une mise à jour",
-  "keep_off": "Ne plus conserver"
+  "keep_off": "Ne plus conserver",
+  "look_h": "Apparence",
+  "cursor_l": "Pointeur de l'outil",
+  "cursor_p": "Désactive-le pour retrouver le pointeur de Windows."
  },
  "mods": {
   "ultra base building": "Ajoute 919 objets de décoration (créatures, plantes, rochers, bâtiments) dans les onglets UBB du menu de construction. Il règle aussi l'électricité et les limites des bases.",

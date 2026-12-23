@@ -14,6 +14,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Explains the settings.** Point at one to read what it does, its original value and, when known, the value without mods. If the tool is only guessing from a setting's name, it says so.
 - **Turns mods on and off** with a switch, without deleting anything.
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
+- **Keeps your settings** when a mod is updated. If an update resets them, one click puts them back.
 - **Warns you** when two mods replace the same file, or when the game has turned all your mods off.
 - **Rebuilds script mods for you.** Some mods come as scripts for AMUMSS. The tool runs it in the background, shows the progress, then lets you choose what to install.
 - **Speaks your language**: English, French, Spanish, Portuguese and German.
@@ -40,7 +41,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ## Good to know
 
-- It adjusts mods, it doesn't download or install them. It works alongside Vortex and mods you installed by hand. If Vortex later reinstalls a mod, that mod's settings go back to the author's.
+- It adjusts mods, it doesn't download or install them. It works alongside Vortex and mods you installed by hand.
 - Some mods have nothing to adjust, such as a new model or colour. They are listed so you can turn them on or off.
 - Mods delivered as `.pak` or `.MBIN` files can't be read, so their settings don't appear.
 - With AMUMSS, all your active scripts are rebuilt each time, which can take a few minutes. Nothing goes into the game until you confirm.
@@ -48,4 +49,4 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ---
 
-Unofficial project, not affiliated with Hello Games. Fonts: Red Hat Display and Red Hat Text, SIL Open Font License. Smooth scrolling: Lenis, MIT License.
+Unofficial project, not affiliated with Hello Games. Fonts: Red Hat Display and Red Hat Text, SIL Open Font License. Smooth scrolling: Lenis; window: go-webview2; both MIT License.

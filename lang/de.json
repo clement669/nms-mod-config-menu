@@ -191,7 +191,10 @@
   "your_value": "Deine Wahl",
   "keep_on": "Nach einem Update behalten",
   "keep_yes": "Bleibt nach einem Update erhalten",
-  "keep_off": "Nicht mehr behalten"
+  "keep_off": "Nicht mehr behalten",
+  "look_h": "Darstellung",
+  "cursor_l": "Mauszeiger des Tools",
+  "cursor_p": "Schalte ihn aus, um den Windows-Zeiger zu verwenden."
  },
  "mods": {
   "ultra base building": "Fügt 919 Deko-Objekte (Kreaturen, Pflanzen, Felsen, Gebäude) in den UBB-Reitern des Baumenüs hinzu. Regelt auch Strom und Limits der Basen.",
