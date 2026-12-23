@@ -77,7 +77,7 @@ Use the setting's name in the file, such as `JetpackMaxUpSpeed`. If it appears s
 | `vanilla` | The game's value, without any mod. |
 | `min`, `max` | Hard limits. The tool refuses anything beyond. |
 | `low`, `high` | Recommended range. Players can go past it, with a warning. |
-| `step` | How much the + and − buttons change the value. |
+| `step` | How much the + and − buttons change this setting: `1`, `5`, `0.01`... The slider follows it too. Without it, the tool picks one from the size of the value. |
 | `unit` | Shown after the value, 8 characters at most. |
 | `advanced` | `true` hides it behind "technical settings". |
 

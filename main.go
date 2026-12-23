@@ -121,7 +121,6 @@ func main() {
 		Enabled          bool
 		Folders          []string
 		Name, Color      string
-		Step             float64
 	}
 	network := map[string]bool{"version": true, "update": true, "texts": true} // sans verrou
 	api := func(name string, fn func(q req) (any, error)) {
@@ -230,19 +229,6 @@ func main() {
 			return ok(a.removeGift(), nil)
 		}
 		a.cfg.NoGift = true
-		return ok(a.saveCfg(), nil)
-	})
-	api("step", func(q req) (any, error) {
-		for _, m := range a.cur.Mods {
-			if m.ID == q.ID {
-				if a.cfg.Steps == nil {
-					a.cfg.Steps = map[string]float64{}
-				}
-				if delete(a.cfg.Steps, m.Folder); q.Step > 0 {
-					a.cfg.Steps[m.Folder] = q.Step
-				}
-			}
-		}
 		return ok(a.saveCfg(), nil)
 	})
 	api("gameseen", func(q req) (any, error) {

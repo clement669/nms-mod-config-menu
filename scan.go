@@ -29,7 +29,6 @@ type Mod struct {
 	Bad      string       `json:"bad,omitempty"` // pourquoi ce fichier est illisible
 	Gift     bool         `json:"gift"`
 	Presets  []PresetCard `json:"presets,omitempty"`
-	Step     float64      `json:"step,omitempty"` // pas choisi par le joueur
 	Files    int          `json:"files"`
 	Lost     int          `json:"lost"`    // réglages à remettre
 	Gone     int          `json:"gone"`    // réglages que le mod ne propose plus
@@ -148,7 +147,7 @@ func (a *App) scan() *State {
 			p.ID = fmt.Sprintf("%s-%d", m.ID, i)
 			s.params[p.ID] = p
 		}
-		m.Gift, m.Step = m.Folder == giftFolder, a.cfg.Steps[m.Folder]
+		m.Gift = m.Folder == giftFolder
 		if m.file != nil {
 			a.presets(m, m.file)
 		}

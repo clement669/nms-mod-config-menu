@@ -57,7 +57,7 @@ Most mods work without any effort on your part. To give yours the best page:
 - **Share `.EXML` files**, with only the values you change. `.pak` and `.MBIN` files can't be read.
 - **Keep the same folder name** between versions, so players keep their settings.
 - **In a script**, put the values to adjust at the top, each with a comment such as `-- original: 30`.
-- **Add an `nms-mod-config.json` file** if you want to go further: your own explanations and warnings, sliders, presets, and your name on the page.
+- **Add an `nms-mod-config.json` file** if you want to go further: your own explanations and warnings, sliders, presets, the step of the + and − buttons for each setting, and your name on the page.
 
 The **[guide for mod authors](docs/mod-authors.md)** has every field and an example to copy.
 

@@ -77,7 +77,7 @@ Utilise le nom du réglage dans le fichier, comme `JetpackMaxUpSpeed`. S'il appa
 | `vanilla` | La valeur du jeu, sans aucun mod. |
 | `min`, `max` | Bornes absolues. L'outil refuse d'aller au-delà. |
 | `low`, `high` | Plage conseillée. On peut la dépasser, avec un avertissement. |
-| `step` | De combien les boutons + et − changent la valeur. |
+| `step` | De combien les boutons + et − changent ce réglage : `1`, `5`, `0.01`... Le curseur le suit aussi. Sans lui, l'outil en choisit un selon la taille de la valeur. |
 | `unit` | Affichée après la valeur, 8 caractères au plus. |
 | `advanced` | `true` le range dans les réglages techniques. |
 

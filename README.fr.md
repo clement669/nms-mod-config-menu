@@ -57,7 +57,7 @@ La plupart des mods marchent sans effort de ta part. Pour donner au tien la meil
 - **Partage des fichiers `.EXML`**, avec seulement les valeurs que tu changes. Les `.pak` et les `.MBIN` ne sont pas lisibles.
 - **Garde le même nom de dossier** d'une version à l'autre, pour que les joueurs conservent leurs réglages.
 - **Dans un script**, mets les valeurs à régler en haut, chacune avec un commentaire comme `-- original: 30`.
-- **Ajoute un fichier `nms-mod-config.json`** si tu veux aller plus loin : tes propres explications et avertissements, des curseurs, des préréglages, et ton nom sur la page.
+- **Ajoute un fichier `nms-mod-config.json`** si tu veux aller plus loin : tes propres explications et avertissements, des curseurs, des préréglages, le pas des boutons + et − pour chaque réglage, et ton nom sur la page.
 
 Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** décrit chaque champ, avec un exemple à copier.
 

@@ -343,7 +343,8 @@
   "PLANTERMEGA/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "PLANTER/Rate": {
    "vanilla": -5,
@@ -353,12 +354,14 @@
   "TELEPORTER_F/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "TELEPORTER/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "U_MINIPORTAL/DependentRate": {
    "vanilla": -5,
@@ -373,17 +376,20 @@
   "DRESSING_TABLE/Rate": {
    "vanilla": -50,
    "low": -150,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "CREATURE_FARM/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "CREATURE_FEED/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "BASE_AQUARIUM/Rate": {
    "vanilla": -5,
@@ -418,7 +424,8 @@
   "BIOROOM/Rate": {
    "vanilla": -50,
    "low": -150,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "MAINROOM_WATER/Rate": {
    "vanilla": -10,
@@ -428,7 +435,8 @@
   "MAINROOMCUBE_W/Rate": {
    "vanilla": -30,
    "low": -90,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "BYTEBEAT/DependentRate": {
    "vanilla": -3,
@@ -443,12 +451,14 @@
   "U_EXTRACTOR_S/DependentRate": {
    "vanilla": -50,
    "low": -150,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "U_GASEXTRACTOR/DependentRate": {
    "vanilla": -50,
    "low": -150,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "HEALTHSTATION/Rate": {
    "vanilla": -10,
@@ -518,17 +528,20 @@
   "FRE_ROOM_EXTR/DependentRate": {
    "vanilla": -50,
    "low": -150,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "B_WALL_PLAN0/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   },
   "B_WALL_CANT0/Rate": {
    "vanilla": -20,
    "low": -60,
-   "high": -1
+   "high": -1,
+   "step": 5
   }
  },
  "presets": [

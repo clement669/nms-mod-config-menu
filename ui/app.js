@@ -94,14 +94,13 @@ function control(p){
 }
 // Les bornes d'un réglage, telles qu'affichées : une consommation est notée en négatif dans le jeu.
 const ends=(p,a,b)=>{const x=p[a],y=p[b];return p.neg?[y==null?null:-y||0,x==null?null:-x]:[x,y]};
-const owner=p=>S.mods.find(m=>m.params.some(x=>x.id===p.id))||{};
-// Sans indication, le pas suit la taille de la valeur : 0,01 pour 0,25 et 10 pour 250.
+// Le pas vient de l'auteur du mod ; sans indication, il suit la taille de la valeur : 0,01 pour 0,25 et 10 pour 250.
 function autoStep(p){
   if(p.step)return p.step;
   const v=Math.abs(parseFloat(p.orig))||0,s=v?10**(Math.floor(Math.log10(v))-1):.1;
   return p.kind==='int'?Math.max(1,s):+s.toPrecision(1);
 }
-const stepOf=p=>{const s=owner(p).step||autoStep(p);return p.kind==='int'?Math.max(1,Math.round(s)):s};
+const stepOf=p=>{const s=autoStep(p);return p.kind==='int'?Math.max(1,Math.round(s)):s};
 // Un curseur n'a de sens qu'entre deux bornes connues : conseillées de préférence, sinon absolues.
 function slider(p,label,put){
   let[a,b]=ends(p,'low','high');const[lo,hi]=ends(p,'min','max');
@@ -117,7 +116,7 @@ function slider(p,label,put){
 function hold(label,f,txt){
   let h=0,n=0,k=1;const stop=()=>{clearTimeout(h);h=0};
   const again=()=>{f(k);n++;h=setTimeout(again,n<8?90:35)};
-  return el('button',{tabindex:-1,'aria-label':label,onpointerdown:e=>{if(e.button)return;e.target.setPointerCapture(e.pointerId);n=0;k=e.shiftKey?10:1;f(k);stop();h=setTimeout(again,380)},
+  return el('button',{tabindex:-1,'aria-label':label,title:t('step_tip'),onpointerdown:e=>{if(e.button)return;e.target.setPointerCapture(e.pointerId);n=0;k=e.shiftKey?10:1;f(k);stop();h=setTimeout(again,380)},
     onpointerup:stop,onpointercancel:stop,onlostpointercapture:stop,onclick:e=>{if(!e.detail)f(1)}},txt);
 }
 const bad=new Set();
@@ -196,7 +195,6 @@ function modPage(m){
   if(m.conflicts)out.push(note(t('conflict')+' '+m.conflicts.join(' ; ')));
   if(m.bad)out.push(note(t('bad_file',{e:m.bad})));
   if(m.presets)out.push(presets(m));
-  if(m.params.filter(p=>(adv||!p.advanced)&&(p.kind==='int'||p.kind==='float')).length>1)out.push(steps(m));
   if(ex.length&&lu.length||lu.length){
     if(ex.length)out.push(el('h2',{class:'src'},t('next_launch')),sheet(ex,m.id));
     out.push(el('h2',{class:'src'},t('rebuild_h'),el('button',{class:'link',onclick:build,style:'font:400 15px Text'},t('run_amumss'))),el('p',{},t('rebuild_p')));
@@ -221,13 +219,6 @@ function paintPresets(){
   const on=m.presets.find(c=>fits(m,c));
   b.forEach(x=>x.setAttribute('aria-pressed',String(!!on&&x.dataset.ps===on.id)));
   $('.own').classList.toggle('on',!on);const i=$('#psi'),x=on?on.info:t('ps_own');if(i.textContent!==x)i.textContent=x;
-}
-function steps(m){
-  const n=m.params.filter(p=>(adv||!p.advanced)&&(p.kind==='int'||p.kind==='float')),l=[0,...(n.some(p=>p.kind==='float')?[.01,.1]:[]),1,2,5,10,100];
-  return el('div',{class:'steps',role:'group','aria-label':t('step_h')},el('span',{},t('step_h')),
-    el('div',{class:'seg small'},l.map(x=>el('button',{'aria-pressed':String((m.step||0)===x),onclick:async e=>{
-      const s=e.currentTarget.parentNode;if(!await api('step',{id:m.id,step:x}))return;s.childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',String(l[i]===x)))}},x?fr(String(x)):t('step_auto')))),
-    el('small',{},t('step_tip')));
 }
 // Le mod offert avec l'outil.
 async function gift(what){

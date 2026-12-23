@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.7.1
+
+### English
+
+- The step of the + and − buttons now comes from the mod's author, setting by setting. The step bar shown on each page is gone. Shift still goes ten times faster.
+- No Man's Bill moves big consumers 5 by 5 and small ones 1 by 1.
+
+### Français
+
+- Le pas des boutons + et − vient maintenant de l'auteur du mod, réglage par réglage. La barre de choix du pas affichée sur chaque page disparaît. Maj va toujours dix fois plus vite.
+- No Man's Bill avance de 5 en 5 pour les gros consommateurs et de 1 en 1 pour les petits.
+
 ## 1.7.0
 
 ### English

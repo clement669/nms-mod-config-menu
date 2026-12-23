@@ -218,7 +218,7 @@ kbd{font:500 12px Text;opacity:.75;white-space:nowrap}
 @media(max-width:1080px){.pf{grid-template-columns:1fr auto}.pfa{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:720px){#brand{width:190px}body{grid-template-columns:210px 1fr}#toast{left:calc(50% + 105px);max-width:calc(100vw - 240px)}#bar{left:210px}.head{flex-direction:column;gap:12px}.row{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::details-content{transition:none!important;animation:none!important}}
-/* Préréglages, pas et curseurs. */
+/* Préréglages et curseurs. */
 .who{margin:4px 0 0;color:var(--soft);font-size:14px}
 .presets{margin-top:28px}.presets h2{font:650 16px Display;margin:0 0 8px}.presets p{margin:8px 0 0;color:var(--soft);min-height:1.5em}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -226,8 +226,6 @@ kbd{font:500 12px Text;opacity:.75;white-space:nowrap}
 .seg button:hover{border-color:var(--soft)}.seg button:active{transform:scale(.97)}
 .seg button[aria-pressed=true]{background:var(--side);border-color:var(--side);color:var(--sideink);font-weight:600}
 .own{padding:0 10px;color:var(--soft);opacity:0;transition:opacity .2s}.own.on{opacity:1}
-.steps{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:20px;font-size:14px}.steps small{color:var(--soft);font-size:13px}
-.seg.small{gap:4px}.seg.small button{padding:4px 10px;min-width:36px;font-variant-numeric:tabular-nums}
 .sheet>.body{container-type:inline-size}
 .dial{display:flex;align-items:center;gap:14px}
 .range{position:relative;width:132px;height:28px;display:block}
@@ -237,7 +235,7 @@ kbd{font:500 12px Text;opacity:.75;white-space:nowrap}
 .range input:hover::-webkit-slider-thumb,.range input:active::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--on),0 0 0 6px color-mix(in srgb,var(--on) 20%,transparent)}
 .range i{position:absolute;top:21px;left:calc(8px + (100% - 16px)*var(--at));width:2px;height:6px;margin-left:-1px;background:var(--soft)}
 @container(max-width:500px){.range{width:92px}.dial{gap:10px}}
-@container(max-width:410px){.range{display:none}}
+@container(max-width:445px){.range{display:none}}
 .offer{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:14px 0 0;max-width:66ch}.offer dt{font-weight:600}.offer dd{margin:0;color:var(--soft)}
 .mod.gift i{border-style:dashed}
 @media(prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:var(--pill);border-color:var(--pill)}}

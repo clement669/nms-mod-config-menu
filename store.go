@@ -21,7 +21,6 @@ type App struct {
 		Folded             bool // liste des mods sans réglage repliée
 		PlainCursor        bool // pointeur de Windows
 		GameStamp          string
-		Steps              map[string]float64
 		NoGift             bool
 		Win                WinPos
 	}
