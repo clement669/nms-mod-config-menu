@@ -221,6 +221,8 @@ func main() {
 		}
 		return ok(a.diagEnd(q.Enabled), nil)
 	})
+	api("infos", func(q req) (any, error) { return ok(a.prepare(q.ID, q.Name == "open"), nil) })
+	api("prefer", func(q req) (any, error) { return ok(a.prefer(q.ID, q.Folders), nil) })
 	api("gift", func(q req) (any, error) {
 		switch q.Name {
 		case "add":
@@ -243,11 +245,7 @@ func main() {
 			return map[string]any{}, openURL("https://translate.google.com/?op=translate&sl=" + p.Doc + "&tl=" + a.lang + "&text=" + neturl.QueryEscape(p.Help+"\n"+p.Warn))
 		}
 		if q.Name == "guide" {
-			f := "mod-authors.md"
-			if a.lang == "fr" {
-				f = "createurs-de-mods.md"
-			}
-			return map[string]any{}, openURL("https://github.com/clement669/nms-mod-config-menu/blob/main/docs/" + f)
+			return map[string]any{}, openURL(a.guideURL())
 		}
 		if q.Name == "report" {
 			return map[string]any{}, openURL(a.report())

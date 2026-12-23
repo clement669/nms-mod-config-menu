@@ -61,7 +61,7 @@ function sidebar(){
       folded=!folded;b.setAttribute('aria-expanded',String(!folded));box.classList.toggle('shut',folded);box.inert=folded;api('fold',{enabled:folded})}},h,el('small',{},l.length.toLocaleString(LANG)));
     return[el('h2',{class:'folds'},b),box]}),
     ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>{q='';$('#q').value='';view='gift';lensP=null;render();jump('#main',0);turn()}},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]));
-  jump('#list',top);pill();
+  jump('#list',top);pill();{const n=clashes().length,b=$('#clash');b.hidden=!n;b.textContent=tn('cf_nav',n)}
   document.querySelectorAll('.foot button').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
 }
 // Le repère du mod choisi glisse d'une ligne à l'autre.
@@ -192,7 +192,8 @@ function modPage(m){
     el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,m.gift&&el('button',{class:'link',disabled:running,onclick:()=>gift('del')},t('gift_del')))];
   if(m.empty)out.push(note(t(m.vortex?'empty_vortex':'empty_dir')));
   else if(!m.listed)out.push(note(t('unseen')));
-  if(m.conflicts)out.push(note(t('conflict')+' '+m.conflicts.join(' ; ')));
+  const cl=clashes().filter(c=>c.mods.includes(m.id));
+  if(cl.length)out.push(note(t('cf_note',{m:[...new Set(cl.flatMap(c=>c.mods).filter(x=>x!==m.id))].map(nameOf).join(', ')}),el('button',{class:'plain',onclick:()=>show('conflicts')},t('cf_see'))));
   if(m.gift&&S.gift.old)out.push(note(t('gift_upd'),el('button',{class:'plain',disabled:running,onclick:()=>gift('add',true)},t('gift_updb'))));
   if(m.bad)out.push(note(t('bad_file',{e:m.bad})));
   if(m.presets)out.push(presets(m));
@@ -240,13 +241,20 @@ function bolt(m){
   return w;
 }
 const guide=()=>api('web',{name:'guide'});
+async function infos(m,name,d){
+  if(edits.size)return toast(t('upd_pending'),{err:true});
+  if(await api('infos',{id:m.id,name})){d.close();render(true);toast(t('as_done'))}
+}
 function scoreBox(m){
+  const make=(k,n)=>k||n?el('button',{class:'primary',onclick:()=>infos(m,'new',d)},k?t(k):tn('as_add',n)):null;
   const n=m.score.total,d=el('dialog',{class:'scoreb','aria-labelledby':'sbh',onclick:e=>{if(e.target===d)d.close()},onclose:()=>{d.remove();$('.boltb')?.focus({preventScroll:true});$('#tip')&&($('#tip').hidden=true)}},
     el('div',{class:'in'},el('div',{class:'sbt'},boltIcon(n,true),el('div',{},el('h2',{id:'sbh'},t('cp_name')),el('strong',{},pct(n)))),
       el('p',{},n===100?t('cp_full')+' ':'',t('cp_lead')),
       el('ul',{class:'parts'},m.score.parts.map(x=>el('li',{class:x.got>=x.max?'ok':x.got?'some':null},el('div',{},el('b',{},t('cp_'+x.key)),el('span',{},t('cp_'+x.key+'_h'))),el('em',{},x.got.toLocaleString(LANG)+' / '+x.max),el('i',{style:'--v:'+x.got/x.max,'aria-hidden':'true'})))),
       m.score.problems&&el('div',{class:'fixes'},el('b',{},t('cp_fix')),el('ul',{},m.score.problems.map(x=>el('li',{},x)))),
-      el('div',{class:'acts'},el('button',{class:n<100?'primary':'plain',onclick:guide},t(n<100?'cp_how':'cp_doc')),el('button',{class:'plain',onclick:()=>d.close()},t('close')))));
+      (m.todo||m.infos)&&el('div',{class:'author'},el('b',{},t('as_h')),el('p',{},t('as_p')),el('div',{class:'acts'},
+        !m.infos?make(m.todo?'as_new':null):m.todo?make(null,m.todo):null,m.infos?el('button',{class:'link',onclick:()=>infos(m,'open',d)},t('as_open')):null)),
+      el('div',{class:'acts'},el('button',{class:'plain',onclick:guide},t(n<100?'cp_how':'cp_doc')),el('button',{class:'plain',onclick:()=>d.close()},t('close')))));
   document.body.append(d);d.showModal();
 }
 // Le mod offert avec l'outil.
@@ -327,6 +335,26 @@ function lostNote(){
     if(on&&l.length)toast(t('lost_done')+(r.skipped?' '+tn('lost_skip',r.skipped):'')+(r.build?' '+t('saved_build'):''),r.build?{act:[t('run_amumss'),build]}:{})};
   const say=[l.length&&tn('lost',sum(l,'lost'),{m:names(l)}),g.length&&tn('gone',sum(g,'gone'),{m:names(g)})].filter(Boolean).join(' ');
   return note(say,el('div',{class:'two'},l.length?[el('button',{class:'plain',onclick:go(true)},t('lost_apply')),el('button',{class:'link',onclick:go(false)},t('lost_forget'))]:el('button',{class:'plain',onclick:go(false)},t('gone_ok'))));
+}
+// --- Conflits entre mods ---
+const clashes=()=>S.clashes||[];
+const nameOf=id=>(S.mods.find(m=>m.id===id)||{}).name||'';
+const show=v=>{q='';$('#q').value='';view=v;lensP=null;render();jump('#main',0);turn()};
+function conflictsPage(){
+  const l=clashes();
+  if(S.allOff||!l.length)return[el('h1',{},t('cf_h')),el('p',{class:'lead'},t(S.allOff?'cf_off':'cf_none'))];
+  return[el('h1',{},t('cf_h')),el('p',{class:'lead'},t('cf_p')),l.map(c=>{
+    const names=c.mods.map(nameOf),game=c.items&&c.items.some(x=>x.game!=null),n=names.length,v=(x,s)=>s===''?'':fr(x.neg?flip(s):s);
+    const prefer=c.mods.slice(1).map((id,i)=>el('button',{class:'plain',disabled:running,onclick:async()=>{
+      if(edits.size)return toast(t('upd_pending'),{err:true});
+      if(await api('prefer',{id,folders:c.mods.filter(x=>x!==id)})){render(true);toast(t('cf_done',{m:nameOf(id)}))}}},t('cf_prefer',{m:names[i+1]})));
+    return el('section',{class:'cf'},el('h2',{},c.mods.map((id,i)=>[i?el('span',{},' / '):null,el('button',{class:'link',onclick:()=>go(id)},names[i])]).flat()),
+      el('p',{},c.kind==='values'?tn('cf_values',c.count):t('cf_'+c.kind),' ',!c.sure?t('cf_unsure'):c.kind==='mixed'?null:el('b',{},t('cf_wins',{m:names[0]})+'.')),
+      el('p',{class:'path'},c.file),
+      c.items&&el('div',{class:'tbl',role:'table',style:`--n:${n+(game?1:0)}`},el('div',{role:'row',class:'th'},el('span',{role:'columnheader'},t('cf_setting')),names.map((x,i)=>el('span',{role:'columnheader',class:!i&&c.sure?'win':null},x)),game?el('span',{role:'columnheader'},t('cf_game')):null),
+        c.items.map(x=>el('div',{role:'row'},el('span',{role:'cell',title:x.where},el('b',{},x.group),el('small',{},x.label)),x.vals.map((s,i)=>el('span',{role:'cell',class:!i&&c.sure?'win':null},v(x,s))),game?el('span',{role:'cell'},x.game==null?'?':v(x,x.game)):null))),
+      c.items&&c.count>c.items.length?el('p',{},t('cf_more',{n:(c.count-c.items.length).toLocaleString(LANG)})):null,
+      c.sure?el('div',{class:'acts'},prefer):null)})];
 }
 function gameNote(){
   return S.gameNew?note(t('gm_new'),el('div',{class:'two'},el('button',{class:'plain',onclick:async()=>{if(await api('gameseen'))render(true)}},t('gone_ok')),el('button',{class:'link',onclick:()=>{view='help';render();turn()}},t('dg_title')))):null;
@@ -421,6 +449,7 @@ function helpPage(){
     el('div',{class:'acts'},act('dg_keep_off',{name:'end',enabled:true},'primary'),act('dg_keep_on',{name:'end'}),m?el('button',{class:'link',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')):null)]}
   if(d.phase==='clean')return[el('h1',{},t('dg_clean')),el('p',{class:'lead'},t('dg_clean_p')),el('div',{class:'acts'},act('gone_ok',{name:'end'}))];
   return[el('h1',{},t('help_nav')),el('h2',{class:'t'},t('dg_h')),el('p',{class:'lead'},t('dg_p')),el('div',{class:'acts'},act('dg_start',{name:'start'})),
+    el('h2',{class:'t'},t('cf_h')),el('p',{class:'lead'},t('cf_help')),el('div',{class:'acts'},el('button',{class:'plain',onclick:()=>show('conflicts')},t('cf_check'))),
     el('h2',{class:'t'},t('rp_h')),el('p',{class:'lead'},t('rp_p')),el('div',{class:'acts'},el('button',{class:'plain',onclick:()=>api('web',{name:'report'})},t('rp_btn')))];
 }
 function updatePage(){
@@ -448,7 +477,7 @@ function render(keep){
   if(!S)return;const top=$('#main').scrollTop;paintProfile();sidebar();bar();
   if(!S.found&&view==='mod')view='paths';else if(S.diag.phase&&view==='mod'&&!render.d){render.d=1;view='help'}
   const all=S.allOff&&view==='mod'?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
-  if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
+  if(q)page(searchPage());else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='conflicts')page(conflictsPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,gameNote(),lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
   paintPresets();if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`);

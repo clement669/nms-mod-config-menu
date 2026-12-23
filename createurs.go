@@ -598,3 +598,5 @@ func (a *App) removeGift() error {
 	name := a.gift().Name
 	return a.commit(name, []string{T("bk_del", "m", name)}, files)
 }
+
+func ftoa(x float64) string { return strconv.FormatFloat(x, 'f', -1, 64) }

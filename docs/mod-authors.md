@@ -20,7 +20,11 @@ If you say the same thing twice, the comment beside the value wins, then the sep
 
 ### In a separate file
 
-Create `nmsMCM_infos.txt` in your mod's folder. Your code doesn't change at all:
+The quickest way: open your mod in the tool, click the bolt, then **Prepare the info file**. The tool creates `nmsMCM_infos.txt` in your mod's folder with all your settings already listed, and opens it. Fill in what you like: lines left empty are ignored. If you add settings later, the same place offers to add the missing ones without touching your text.
+
+Remember to include the file when you share your mod.
+
+You can also write it yourself. Your code doesn't change at all:
 
 ```
 @mod Faster Jetpack

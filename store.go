@@ -30,6 +30,7 @@ type App struct {
 	nexus     map[string]int
 	docs      map[string]ModDoc
 	origin    map[string]decompiled
+	clash     clashCache
 	switching string // profil quitté, pendant un changement
 	want      Choice
 	own       bool // la lecture en cours suit une écriture de l'outil

@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.10.0
+
+### English
+
+- Mod conflicts: the tool now compares your enabled mods value by value. A page shows what they disagree on and which one wins, and you can give priority to another mod in one click. Two mods that change different things in the same file no longer count as a conflict.
+- For mod authors: the bolt can prepare the info file for you, with all your settings already listed, and add the missing ones later.
+
+### Français
+
+- Conflits entre mods : l'outil compare maintenant tes mods activés valeur par valeur. Une page montre ce qui les oppose et lequel l'emporte, et tu peux donner la priorité à un autre en un clic. Deux mods qui changent des choses différentes dans le même fichier ne comptent plus comme un conflit.
+- Pour les auteurs de mods : l'éclair peut préparer le fichier d'infos à ta place, avec tous tes réglages déjà listés, et ajouter plus tard ceux qui manquent.
+
 ## 1.9.0
 
 ### English

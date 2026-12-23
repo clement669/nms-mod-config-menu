@@ -18,7 +18,8 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Il active ou désactive un mod** d'un clic, sans rien supprimer.
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
 - **Il conserve tes réglages** quand un mod est mis à jour. Si la mise à jour les efface, un clic suffit pour les remettre.
-- **Il te prévient** quand deux mods remplacent le même fichier, ou quand le jeu a désactivé tous tes mods.
+- **Il démêle les conflits.** Il compare tes mods valeur par valeur, montre lequel l'emporte, et te laisse donner la priorité à un autre en un clic.
+- **Il te prévient** quand le jeu a désactivé tous tes mods.
 - **Il recrée les mods en script à ta place.** Certains mods sont fournis en script pour AMUMSS. L'outil le lance en arrière-plan, montre l'avancement, puis te laisse choisir ce qu'il installe.
 - **Il parle ta langue** : français, anglais, espagnol, portugais et allemand.
 - **Il propose ses mises à jour**, et ne les installe qu'avec ton accord.
@@ -70,6 +71,8 @@ Ton code reste tel quel. Si tu préfères, les mêmes mots-clés marchent aussi 
 L'outil en fait une page avec tes explications, tes avertissements, des curseurs, des préréglages et ton nom. Donne un pas à tout le mod, ou un pas à chaque réglage : l'un peut avancer de 0,1 et le suivant de 1000. Tout est facultatif, et le jeu n'en tient pas compte.
 
 **Regarde l'éclair** à côté du nom de ton mod. Il part de 50 % pour un mod ordinaire et se remplit à chaque ajout. À 100 %, il crépite. Clique dessus pour voir ce qui manque.
+
+**Tu ne pars pas d'une page blanche.** Clique sur l'éclair, puis sur **Préparer le fichier d'infos** : l'outil y liste tous tes réglages, et tu n'as plus qu'à écrire tes phrases.
 
 Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous les mots-clés, avec des exemples à copier.
 

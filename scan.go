@@ -12,35 +12,37 @@ import (
 )
 
 type Mod struct {
-	ID       string       `json:"id"`
-	Folder   string       `json:"folder"`
-	Name     string       `json:"name"`
-	Desc     string       `json:"desc"`
-	Enabled  bool         `json:"enabled"`
-	Listed   bool         `json:"listed"` // connu de GCMODSETTINGS
-	Order    int          `json:"order"`
-	Tool     bool         `json:"tool"`
-	Empty    bool         `json:"empty"`
-	Vortex   bool         `json:"vortex"`
-	Script   string       `json:"script,omitempty"`
-	Nexus    int          `json:"nexus"`
-	Author   string       `json:"author,omitempty"`
-	Rich     bool         `json:"rich"`          // livre un fichier pour l'outil
-	Bad      string       `json:"bad,omitempty"` // pourquoi ce fichier est illisible
-	Gift     bool         `json:"gift"`
-	Score    *Score       `json:"score,omitempty"`
-	Presets  []PresetCard `json:"presets,omitempty"`
-	Files    int          `json:"files"`
-	Lost     int          `json:"lost"`    // réglages à remettre
-	Gone     int          `json:"gone"`    // réglages que le mod ne propose plus
-	Content  int          `json:"content"` // valeurs non affichées
-	Conflict []string     `json:"conflicts,omitempty"`
-	Params   []*Param     `json:"params"`
+	ID      string       `json:"id"`
+	Folder  string       `json:"folder"`
+	Name    string       `json:"name"`
+	Desc    string       `json:"desc"`
+	Enabled bool         `json:"enabled"`
+	Listed  bool         `json:"listed"` // connu de GCMODSETTINGS
+	Order   int          `json:"order"`
+	Tool    bool         `json:"tool"`
+	Empty   bool         `json:"empty"`
+	Vortex  bool         `json:"vortex"`
+	Script  string       `json:"script,omitempty"`
+	Nexus   int          `json:"nexus"`
+	Author  string       `json:"author,omitempty"`
+	Rich    bool         `json:"rich"`          // livre un fichier pour l'outil
+	Bad     string       `json:"bad,omitempty"` // pourquoi ce fichier est illisible
+	Gift    bool         `json:"gift"`
+	Score   *Score       `json:"score,omitempty"`
+	Infos   bool         `json:"infos"`
+	Todo    int          `json:"todo"` // réglages dont le mod ne dit rien
+	Presets []PresetCard `json:"presets,omitempty"`
+	Files   int          `json:"files"`
+	Lost    int          `json:"lost"`    // réglages à remettre
+	Gone    int          `json:"gone"`    // réglages que le mod ne propose plus
+	Content int          `json:"content"` // valeurs non affichées
+	Params  []*Param     `json:"params"`
 
-	dir      string
-	replaces []string
-	file     *Manifest
-	told     bool // la description vient du mod lui-même
+	dir   string
+	files []modFile // ce que le mod change dans le jeu
+	infos string    // son nmsMCM_infos.txt, s'il en a un
+	file  *Manifest
+	told  bool // la description vient du mod lui-même
 }
 
 // Card est ce que l'interface montre d'un profil.
@@ -51,19 +53,20 @@ type Card struct {
 }
 
 type State struct {
-	Game      string `json:"game"`
-	Amumss    string `json:"amumss"`
-	Found     bool   `json:"found"`
-	AllOff    bool   `json:"allOff"`
-	Running   bool   `json:"running"`
-	Mods      []*Mod `json:"mods"`
-	HasScript bool   `json:"hasScript"`
-	Steam     bool   `json:"steam"`
-	GameNew   bool   `json:"gameNew"` // le jeu a changé depuis la dernière fois
-	Diag      Diag   `json:"diag"`
-	Gift      Gift   `json:"gift"`
-	Profile   string `json:"profile"`
-	Profiles  []Card `json:"profiles"`
+	Game      string  `json:"game"`
+	Amumss    string  `json:"amumss"`
+	Found     bool    `json:"found"`
+	AllOff    bool    `json:"allOff"`
+	Running   bool    `json:"running"`
+	Mods      []*Mod  `json:"mods"`
+	HasScript bool    `json:"hasScript"`
+	Steam     bool    `json:"steam"`
+	GameNew   bool    `json:"gameNew"` // le jeu a changé depuis la dernière fois
+	Diag      Diag    `json:"diag"`
+	Gift      Gift    `json:"gift"`
+	Clashes   []Clash `json:"clashes"`
+	Profile   string  `json:"profile"`
+	Profiles  []Card  `json:"profiles"`
 
 	params map[string]*Param
 }
@@ -130,18 +133,8 @@ func (a *App) scan() *State {
 		a.readMod(m, scripts)
 		s.Mods = append(s.Mods, m)
 	}
-	owner := map[string]*Mod{}
-	for _, m := range s.Mods {
-		if !m.Enabled || m.Tool {
-			continue
-		}
-		for _, f := range m.replaces {
-			if o := owner[f]; o != nil && o != m {
-				m.Conflict = append(m.Conflict, o.Name+" : "+f)
-				o.Conflict = append(o.Conflict, m.Name+" : "+f)
-			}
-			owner[f] = m
-		}
+	if !s.AllOff {
+		s.Clashes = a.clashes(s.Mods)
 	}
 	a.compare(s.Mods)
 	for _, m := range s.Mods {
@@ -153,7 +146,7 @@ func (a *App) scan() *State {
 		if m.file != nil {
 			a.presets(m, m.file)
 		}
-		m.Score = m.score()
+		m.Score, m.Infos, m.Todo = m.score(), m.infos != "", len(m.todo())
 	}
 	sort.SliceStable(s.Mods, func(i, j int) bool { return strings.ToLower(s.Mods[i].Name) < strings.ToLower(s.Mods[j].Name) })
 	a.saveState()
@@ -200,7 +193,7 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		if scripts[n] != "" {
 			m.Script = scripts[n]
 		} else if isInfos(n) {
-			infos = append(infos, p)
+			infos, m.infos = append(infos, p), p
 		} else if e := filepath.Ext(n); !m.Tool && (e == ".exml" || e == ".lua") {
 			any = said.gather(readSmall(p), e == ".lua") || any
 		}
@@ -234,9 +227,12 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		}
 		m.Files++
 		rel, _ := filepath.Rel(m.dir, p)
+		if to, whole, ok := asGameFile(rel); ok {
+			if st, err := d.Info(); err == nil {
+				m.files = append(m.files, modFile{to, p, whole, fmt.Sprint(st.ModTime().UnixNano(), ":", st.Size())})
+			}
+		}
 		switch {
-		case strings.HasSuffix(n, ".mbin"):
-			m.replaces = append(m.replaces, strings.ToUpper(filepath.ToSlash(rel)))
 		case strings.HasSuffix(n, ".exml") && !m.Tool:
 			b := readSmall(p)
 			if b == nil {

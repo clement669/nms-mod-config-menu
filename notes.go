@@ -211,6 +211,13 @@ func (f *Manifest) read(text string, s *Setting) {
 		}
 	}
 	for _, t := range tags {
+		if t.text == "" && t.name != "advanced" && t.name != "setting" { // modèle pas encore rempli
+			if t.name == "preset" && t.lang == "" {
+				keep()
+				key, ps, s = "", nil, nil
+			}
+			continue
+		}
 		if slices.Contains(headTags, t.name) && t.name != "preset" {
 			keep()
 			key, ps, s = "", nil, nil

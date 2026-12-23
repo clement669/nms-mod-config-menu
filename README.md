@@ -18,7 +18,8 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Turns mods on and off** with a switch, without deleting anything.
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
 - **Keeps your settings** when a mod is updated. If an update resets them, one click puts them back.
-- **Warns you** when two mods replace the same file, or when the game has turned all your mods off.
+- **Sorts out conflicts.** It compares your mods value by value, shows which one wins, and lets you give priority to another in one click.
+- **Warns you** when the game has turned all your mods off.
 - **Rebuilds script mods for you.** Some mods come as scripts for AMUMSS. The tool runs it in the background, shows the progress, then lets you choose what to install.
 - **Speaks your language**: English, French, Spanish, Portuguese and German.
 - **Offers its own updates**, and installs them only when you say yes.
@@ -70,6 +71,8 @@ Your code stays as it is. If you prefer, the same keywords also work in comments
 The tool turns them into a page with your explanations, warnings, sliders, presets and name. Set one step for the whole mod, or give each setting its own: one can move by 0.1 and the next by 1000. Everything is optional, and the game ignores it.
 
 **Watch the bolt** beside your mod's name. It starts at 50% for an ordinary mod and fills up with each thing you add. At 100%, it's supercharged. Click it to see what's missing.
+
+**You don't have to start from a blank page.** Click the bolt, then **Prepare the info file**: the tool lists all your settings in it, and you just write your sentences.
 
 The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with examples to copy.
 

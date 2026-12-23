@@ -20,7 +20,11 @@ Si tu dis deux fois la même chose, le commentaire à côté de la valeur l'empo
 
 ### Dans un fichier à part
 
-Crée `nmsMCM_infos.txt` dans le dossier de ton mod. Ton code ne change pas d'une ligne :
+Le plus rapide : ouvre ton mod dans l'outil, clique sur l'éclair, puis sur **Préparer le fichier d'infos**. L'outil crée `nmsMCM_infos.txt` dans le dossier de ton mod, avec tous tes réglages déjà listés, et l'ouvre. Remplis ce que tu veux : les lignes laissées vides sont ignorées. Si tu ajoutes des réglages plus tard, le même endroit propose d'ajouter ceux qui manquent, sans toucher à ton texte.
+
+Pense à joindre ce fichier quand tu partages ton mod.
+
+Tu peux aussi l'écrire toi-même. Ton code ne change pas d'une ligne :
 
 ```
 @mod Faster Jetpack

@@ -129,6 +129,10 @@ func findAmumss() string {
 }
 
 func openFolder(p string) error { return exec.Command("explorer.exe", p).Start() }
+
+// openText ouvre toujours le Bloc-notes : le fichier vient d'un mod, on ne lance rien d'autre.
+func openText(p string) error { return exec.Command("notepad.exe", p).Start() }
+
 func openURL(u string) error {
 	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", u).Start()
 }

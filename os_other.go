@@ -24,6 +24,7 @@ func gameRunning() bool       { _, e := os.Stat(os.Getenv("NMSC_RUNFILE")); retu
 func findGame() string        { return os.Getenv("NMSC_GAME") }
 func findAmumss() string      { return os.Getenv("NMSC_AMUMSS") }
 func openFolder(string) error { return nil }
+func openText(p string) error { return openURL(p) }
 func openURL(u string) error  { return os.WriteFile("/tmp/t/url", []byte(u), 0o644) }
 func buildCmd(dir string, opts []string) *exec.Cmd {
 	c := exec.Command(os.Getenv("NMSC_BUILD"), opts...)

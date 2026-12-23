@@ -336,3 +336,15 @@ func TestGiftKeepsUnknownChanges(t *testing.T) {
 		}
 	}
 }
+
+func TestCommentedValues(t *testing.T) {
+	p, _ := parseTree("X.GLOBAL.EXML", []byte(`<!-- a --><Data><!-- <Property name="A" value="1" /> --><Property name="B" value="2" /><!-- x --><!-- <Property name="C" value="3" />
+<Property name="D" value="4" /> --> <Property name="E" value="5" /><!-- <Property name="F" value="6" />`))
+	s := ""
+	for _, x := range p {
+		s += x.Name
+	}
+	if s != "BE" {
+		t.Fatal(s)
+	}
+}

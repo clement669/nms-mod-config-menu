@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -104,10 +105,23 @@ func parseTree(path string, b []byte) ([]*Param, int) {
 	var st []node
 	var out []*Param
 	seen := map[string]int{}
+	// Les balises viennent dans l'ordre : il suffit de suivre le commentaire courant.
+	from, to := -1, 0
 	inComment := func(pos int) bool {
-		o := strings.LastIndex(string(b[max(0, pos-4000):pos]), "<!--")
-		c := strings.LastIndex(string(b[max(0, pos-4000):pos]), "-->")
-		return o > c
+		for to >= 0 && to <= pos {
+			i := bytes.Index(b[to:], []byte("<!--"))
+			if i < 0 {
+				from, to = len(b), -1
+				break
+			}
+			from = to + i
+			if e := bytes.Index(b[from:], []byte("-->")); e >= 0 {
+				to = from + e + 3
+			} else {
+				to = len(b)
+			}
+		}
+		return to >= 0 && pos >= from
 	}
 	for _, m := range tagRe.FindAllSubmatchIndex(b, -1) {
 		if m[2] < 0 {
