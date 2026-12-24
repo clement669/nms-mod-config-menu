@@ -84,6 +84,10 @@ Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous le
 - Avec AMUMSS, tous tes scripts actifs sont recréés à chaque fois, ce qui peut prendre quelques minutes. Rien n'entre dans le jeu sans ton accord.
 - L'outil est jeune. Si un mod s'affiche mal ou qu'une explication est fausse, [dis-le ici](https://github.com/clement669/nms-mod-config-menu/issues).
 
+## Tu aimeras peut-être aussi
+
+**[NMS Save Editor](https://github.com/clement669/nms-save-editor/blob/main/README.fr.md)**, mon autre outil pour No Man's Sky : un éditeur de sauvegarde graphique. Équipe ton vaisseau en un clic, construis-en un nouveau en 3D, retrouve n'importe quel objet, enregistre, joue.
+
 ## Licence
 
 © 2026 Clément Gagnot. Tu peux utiliser l'outil librement pour tout usage non commercial, selon la [licence PolyForm Strict 1.0.0](LICENSE.md). Tu veux réutiliser le code, le modifier ou le diffuser ailleurs ? [Demande-moi d'abord](https://github.com/clement669/nms-mod-config-menu/issues) : j'y suis ouvert, à condition d'être cité et que cela reste non commercial.
