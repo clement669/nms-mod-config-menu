@@ -84,6 +84,10 @@ The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with e
 - With AMUMSS, all your active scripts are rebuilt each time, which can take a few minutes. Nothing goes into the game until you confirm.
 - The tool is young. If a mod is shown wrongly, or an explanation is off, [tell us here](https://github.com/clement669/nms-mod-config-menu/issues).
 
+## You may also like
+
+**[NMS Save Editor](https://github.com/clement669/nms-save-editor)**, my other No Man's Sky tool: a graphical save editor. Equip your ship in one click, build a new one in 3D, find any item, save, play.
+
 ## Licence
 
 © 2026 Clément Gagnot. You can use the tool freely for any noncommercial purpose, under the [PolyForm Strict License 1.0.0](LICENSE.md). Want to reuse the code, change it or share it elsewhere? [Ask me first](https://github.com/clement669/nms-mod-config-menu/issues): I'm open to it, as long as I'm credited and it stays noncommercial.
